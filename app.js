@@ -133,7 +133,6 @@
     headline: document.getElementById("headline"),
     support: document.getElementById("support"),
     countdown: document.getElementById("countdown"),
-    timezone: document.getElementById("timezone"),
     celebrate: document.getElementById("celebrate"),
     celebrateYear: document.getElementById("celebrate-year"),
     banner: document.getElementById("milestone-banner"),
@@ -185,21 +184,6 @@
 
   function yearOfTarget(ms) {
     return new Date(ms).getFullYear();
-  }
-
-  function timezoneLabel() {
-    let zone = "local time";
-    try {
-      zone = Intl.DateTimeFormat().resolvedOptions().timeZone || zone;
-    } catch {
-      /* keep fallback */
-    }
-    const offsetMin = -new Date().getTimezoneOffset();
-    const sign = offsetMin >= 0 ? "+" : "-";
-    const abs = Math.abs(offsetMin);
-    const hh = pad(Math.floor(abs / 60), 2);
-    const mm = pad(abs % 60, 2);
-    return `${targetYear} · ${zone} (UTC${sign}${hh}:${mm})`;
   }
 
   function resyncWallClock() {
@@ -1047,7 +1031,6 @@
   function showCountdownCopy() {
     els.headline.textContent = `Countdown to ${targetYear}`;
     els.support.textContent = "Ancrum Fete New Year’s Eve party";
-    els.timezone.textContent = timezoneLabel();
     els.celebrate.hidden = true;
     document.body.classList.remove("is-celebrate");
   }
@@ -1216,8 +1199,6 @@
           const next = nextNewYearMs(w);
           if (next !== targetMs) {
             retarget(w);
-          } else {
-            els.timezone.textContent = timezoneLabel();
           }
         }
       }

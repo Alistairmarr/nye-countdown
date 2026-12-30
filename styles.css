@@ -21,6 +21,8 @@
     #e0c078 100%
   );
   --phase-shift: 450ms;
+  /* Sized so four fixed-width units fill a TV without colliding. */
+  --clock-size: min(11.6vw, 28vh);
 }
 
 *,
@@ -202,7 +204,7 @@ body.phase-ten .brand-lockup {
 }
 
 body.phase-ten .countdown {
-  transform: scale(1.06);
+  transform: scale(1.03);
   background: rgba(255, 248, 231, 0.82);
   box-shadow: 0 0 60px 40px rgba(255, 236, 210, 0.8);
 }
@@ -245,7 +247,6 @@ body.phase-five .ribbon {
 }
 
 body.phase-five .host,
-body.phase-five .timezone,
 body.phase-five .support,
 body.phase-five .label {
   color: rgba(255, 232, 210, 0.88);
@@ -261,7 +262,7 @@ body.phase-five .brand-lockup {
 }
 
 body.phase-five .countdown {
-  transform: scale(1.1);
+  transform: scale(1.04);
   background: rgba(20, 10, 12, 0.45);
   box-shadow: 0 0 70px 42px rgba(20, 10, 12, 0.35);
 }
@@ -329,7 +330,7 @@ body.phase-bells .brand-script {
 }
 
 body.phase-bells .countdown {
-  transform: scale(1.12);
+  transform: scale(1.04);
   background: rgba(10, 4, 8, 0.4);
   box-shadow: 0 0 80px 48px rgba(10, 4, 8, 0.3);
 }
@@ -343,7 +344,6 @@ body.phase-bells .celebrate-title {
 
 body.phase-bells .host,
 body.phase-bells .support,
-body.phase-bells .timezone,
 body.phase-bells .label,
 body.phase-bells .sep {
   color: rgba(255, 236, 210, 0.9);
@@ -461,7 +461,6 @@ body.phase-bells .sep {
 .headline,
 .support,
 .countdown,
-.timezone,
 .banner,
 .celebrate {
   position: relative;
@@ -482,7 +481,6 @@ body.phase-bells .sep {
 
 .headline,
 .support,
-.timezone,
 .host {
   text-shadow: 0 0 18px rgba(253, 250, 241, 0.95), 0 1px 0 rgba(253, 250, 241, 0.8);
 }
@@ -576,8 +574,9 @@ body.phase-bells .sep {
   flex-wrap: nowrap;
   justify-content: center;
   align-items: flex-end;
-  gap: 0.35rem 0.45rem;
-  margin-top: clamp(1.6rem, 4.5vw, 2.5rem);
+  gap: 0.08em 0.12em;
+  margin-top: clamp(1.2rem, 3.2vh, 2.4rem);
+  font-size: var(--clock-size);
   font-variant-numeric: tabular-nums lining-nums;
   font-feature-settings: "tnum" 1, "lnum" 1;
 }
@@ -587,13 +586,14 @@ body.phase-bells .sep {
   flex-direction: column;
   align-items: center;
   flex: 0 0 auto;
-  width: max(5.4rem, 2.05em);
-  font-size: clamp(2rem, 7.5vw, 4.25rem);
+  /* Two fixed digit cells, independent of which figures are showing. */
+  width: 1.44em;
+  font-size: 1em;
 }
 
 .unit-days {
   /* Room for three digits if the countdown ever spans 100+ days */
-  width: max(5.4rem, 2.7em);
+  width: 2.12em;
 }
 
 .value {
@@ -620,9 +620,9 @@ body.phase-bells .sep {
 }
 
 .label {
-  margin-top: 0.55rem;
+  margin-top: 0.28em;
   font-family: var(--font-body);
-  font-size: 0.72rem;
+  font-size: max(0.7rem, 0.16em);
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -633,18 +633,12 @@ body.phase-bells .sep {
 .sep {
   align-self: center;
   flex: 0 0 auto;
-  width: 0.7em;
-  padding-bottom: 1.35rem;
+  width: 0.42em;
+  padding-bottom: 0.55em;
   font-family: var(--font-display);
-  font-size: clamp(1.6rem, 5vw, 2.8rem);
+  font-size: 0.62em;
   text-align: center;
   color: rgba(20, 20, 20, 0.35);
-}
-
-.timezone {
-  margin: 1.35rem 0 0;
-  color: var(--ink-soft);
-  font-size: 0.88rem;
 }
 
 .banner {
@@ -800,7 +794,7 @@ body.is-celebrate .banner {
   position: fixed;
   z-index: 5;
   right: 0.85rem;
-  bottom: 0.85rem;
+  top: 0.85rem;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -916,28 +910,40 @@ body.is-celebrate .banner {
   }
 }
 
-@media (max-width: 560px) {
+/* 60-inch / TV: keep the poster, let the digits own the screen. */
+@media (min-width: 900px) and (min-height: 640px) {
+  .stage {
+    padding: 2vh 2vw 2.4vh;
+  }
+
   .countdown {
-    gap: 0.15rem 0.12rem;
+    margin-top: 1.6vh;
+  }
+}
+
+@media (max-width: 700px) {
+  :root {
+    --clock-size: min(13.2vw, 12vh);
+  }
+}
+
+@media (max-width: 560px) {
+  :root {
+    --clock-size: min(12.6vw, 11vh);
+  }
+
+  .countdown {
+    gap: 0.08em 0.1em;
     padding-inline: 0.2rem;
   }
 
-  .unit {
-    width: 4.15rem;
-  }
-
-  .unit-days {
-    width: 4.35rem;
-  }
-
   .label {
-    font-size: 0.62rem;
+    font-size: max(0.56rem, 0.15em);
     letter-spacing: 0.08em;
   }
 
   .sep {
-    width: 0.5em;
-    padding-bottom: 1.15rem;
+    width: 0.36em;
   }
 
   .ribbon {
@@ -947,16 +953,11 @@ body.is-celebrate .banner {
 }
 
 @media (max-width: 360px) {
-  .unit {
-    width: 3.85rem;
-  }
-
-  .unit-days {
-    width: 4.05rem;
+  :root {
+    --clock-size: min(12vw, 10.5vh);
   }
 
   .label {
-    font-size: 0.56rem;
     letter-spacing: 0.06em;
   }
 }
