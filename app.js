@@ -210,8 +210,8 @@
   }
 
   /**
-   * Playfair Display has no tabular figures (digit 1 is much narrower than 0),
-   * so each character is parked in a fixed-width cell. The clock width stays put.
+   * Each character sits in a fixed-width cell so the clock stays put
+   * when the figures change.
    */
   function setUnit(el, text) {
     if (!el || el.dataset.value === text) return;
