@@ -408,7 +408,7 @@ body.phase-bells .celebrate-year {
 }
 
 .brand-script {
-  margin: -0.55em 0 0;
+  margin: -0.08em 0 0;
   font-family: var(--font-script);
   font-size: clamp(3.4rem, 14vw, 7.2rem);
   line-height: 0.8;
