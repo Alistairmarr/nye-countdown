@@ -13,48 +13,49 @@
   ];
 
   /**
-   * Each milestone has a distinct visual language, and intensity rises toward midnight.
-   * hour  = rising gold embers (gentle notice)
-   * half  = sweeping ribbon waves across the screen
-   * ten   = classic firework bursts
-   * five  = diagonal meteor shower (urgent)
-   * bells = everything at once — fireworks + confetti + ring pulses
+   * Each milestone has its own designed effect, and the room gets more composed
+   * and more intense toward midnight.
+   * hour  = gilt light rising at the edges
+   * half  = hairline silk drawn across the top and foot of the page
+   * ten   = jewel rings opening behind the clock
+   * five  = a slow gold sunburst on a darkened field
+   * bells = twelve measured rings, a gold halo, and quiet foil at the margins
    */
   const FX_LADDER = {
     hour: {
       label: "One hour to the bells",
-      style: "embers",
+      style: "gilt",
       duration: 22_000,
       bannerMs: 22_000,
-      bodyClass: "fx-hour fx-pulse",
+      bodyClass: "fx-hour",
     },
     half: {
       label: "Thirty minutes to go",
-      style: "ribbons",
+      style: "silk",
       duration: 26_000,
       bannerMs: 26_000,
-      bodyClass: "fx-half fx-pulse",
+      bodyClass: "fx-half",
     },
     ten: {
       label: "Ten minutes — nearly there",
-      style: "fireworks",
+      style: "rings",
       duration: 30_000,
       bannerMs: 30_000,
-      bodyClass: "fx-ten fx-pulse",
+      bodyClass: "fx-ten",
     },
     five: {
       label: "Five minutes to midnight",
-      style: "meteors",
+      style: "sunburst",
       duration: 36_000,
       bannerMs: 36_000,
-      bodyClass: "fx-five fx-urgent",
+      bodyClass: "fx-five",
     },
     bells: {
       label: "Happy New Year — the bells!",
-      style: "finale",
+      style: "chimes",
       duration: CELEBRATE_MS,
       bannerMs: 40_000,
-      bodyClass: "fx-bells is-celebrate fx-urgent",
+      bodyClass: "fx-bells is-celebrate",
     },
   };
 
@@ -64,8 +65,6 @@
     "fx-ten",
     "fx-five",
     "fx-bells",
-    "fx-pulse",
-    "fx-urgent",
     "is-celebrate",
   ];
 
@@ -167,6 +166,9 @@
   let bursts = [];
   let fxMode = "idle";
   let fxUntil = 0;
+  let fxGen = 0;
+  let raySpin = 0;
+  let flashUntil = 0;
 
   function pad(n, width) {
     return String(n).padStart(width, "0");
@@ -476,49 +478,202 @@
     phaseLockUntil = nowWallMs() + ms;
   }
 
-  /** Continuous ambient excitement that builds with the current phase. */
-  function ambientExcitement(phase, warmth) {
-    if (reduceMotion || phase === "day") return;
+  function later(ms, fn) {
+    const gen = fxGen;
+    window.setTimeout(() => {
+      if (gen === fxGen) fn();
+    }, ms);
+  }
+
+  function edgeX() {
+    const w = window.innerWidth;
+    return Math.random() < 0.5 ? w * Math.random() * 0.16 : w * (0.84 + Math.random() * 0.16);
+  }
+
+  /** Quiet gilt light — 1 hour. Kept to the side margins so the clock stays clear. */
+  function spawnFilaments(count) {
+    const h = window.innerHeight;
+    for (let i = 0; i < count; i += 1) {
+      particles.push({
+        kind: "filament",
+        x: edgeX(),
+        y: h + 20 + Math.random() * 80,
+        vy: -(0.35 + Math.random() * 0.55),
+        length: 48 + Math.random() * 70,
+        width: 2.1 + Math.random() * 1.4,
+        life: 1,
+        decay: 0.0004 + Math.random() * 0.00035,
+        color: pick([PALETTE.gold, PALETTE.copper, [138, 106, 46]]),
+      });
+    }
+  }
+
+  /** Hairline silk — 30 minutes. Travels only in the top and foot bands. */
+  function spawnSilk(count) {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    // Ramp spawn chance hard so a big TV clearly “wakes up”
-    const tick = 0.04 + warmth * 0.22;
+    const fromLeft = Math.random() > 0.5;
+    for (let i = 0; i < count; i += 1) {
+      const topBand = Math.random() < 0.5;
+      particles.push({
+        kind: "silk",
+        x: fromLeft ? -40 : w + 40,
+        y: topBand ? h * (0.06 + Math.random() * 0.1) : h * (0.86 + Math.random() * 0.08),
+        vx: (fromLeft ? 1 : -1) * (1.6 + Math.random() * 1.8),
+        length: 120 + Math.random() * 180,
+        width: 2.3 + Math.random() * 1.2,
+        life: 1,
+        decay: 0.0007 + Math.random() * 0.0005,
+        color: pick([PALETTE.gold, PALETTE.champagne, PALETTE.emerald, PALETTE.rose]),
+      });
+    }
+  }
+
+  function spawnCornerMarks() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const inset = Math.min(w, h) * 0.06;
+    const spots = [
+      [inset, inset],
+      [w - inset, inset],
+      [inset, h - inset],
+      [w - inset, h - inset],
+    ];
+    for (const [x, y] of spots) {
+      particles.push({
+        kind: "diamond",
+        x,
+        y,
+        size: 7,
+        rot: Math.PI / 4,
+        life: 1,
+        decay: 0.0008,
+        color: PALETTE.gold,
+      });
+    }
+  }
+
+  /** Slow jewel rings — 10 minutes. Open from behind the clock, not across the digits. */
+  function spawnJewelRing(strength = 1) {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    bursts.push({
+      kind: "ring",
+      x: w * 0.5,
+      y: h * 0.58,
+      r: 12,
+      max: Math.min(w, h) * (0.22 + strength * 0.16),
+      life: 1,
+      decay: 0.0045,
+      line: 1.4 + strength * 0.6,
+      color: pick([PALETTE.gold, PALETTE.ruby, PALETTE.emerald, PALETTE.champagne]),
+    });
+  }
+
+  function spawnFoil(count) {
+    const h = window.innerHeight;
+    for (let i = 0; i < count; i += 1) {
+      particles.push({
+        kind: "foil",
+        x: edgeX(),
+        y: -20 - Math.random() * h * 0.2,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: 0.45 + Math.random() * 0.7,
+        w: 2.2 + Math.random() * 2.4,
+        h: 8 + Math.random() * 10,
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.02,
+        life: 1,
+        decay: 0.00035 + Math.random() * 0.0003,
+        color: pick([PALETTE.gold, PALETTE.champagne, PALETTE.cream]),
+      });
+    }
+  }
+
+  function spawnChimeRing(index) {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    bursts.push({
+      kind: "ring",
+      x: w * 0.5,
+      y: h * 0.52,
+      r: 8,
+      max: Math.min(w, h) * (0.18 + (index % 4) * 0.07),
+      life: 1,
+      decay: 0.0032,
+      line: 1.6,
+      color: index % 2 === 0 ? PALETTE.gold : PALETTE.champagne,
+    });
+  }
+
+  function drawEdgeWash(w, h, alpha) {
+    const left = ctx.createLinearGradient(0, 0, w * 0.18, 0);
+    left.addColorStop(0, rgba(PALETTE.gold, alpha));
+    left.addColorStop(1, rgba(PALETTE.gold, 0));
+    ctx.fillStyle = left;
+    ctx.fillRect(0, 0, w * 0.18, h);
+    const right = ctx.createLinearGradient(w, 0, w * 0.82, 0);
+    right.addColorStop(0, rgba(PALETTE.gold, alpha));
+    right.addColorStop(1, rgba(PALETTE.gold, 0));
+    ctx.fillStyle = right;
+    ctx.fillRect(w * 0.82, 0, w * 0.18, h);
+  }
+
+  function drawSunburst(w, h, alpha, rays, spin) {
+    const cx = w * 0.5;
+    const cy = h * 0.56;
+    const reach = Math.hypot(w, h) * 0.55;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(spin);
+    for (let i = 0; i < rays; i += 1) {
+      const a = (Math.PI * 2 * i) / rays;
+      const grad = ctx.createLinearGradient(0, 0, Math.cos(a) * reach, Math.sin(a) * reach);
+      grad.addColorStop(0, rgba(PALETTE.champagne, 0));
+      grad.addColorStop(0.28, rgba(PALETTE.gold, alpha));
+      grad.addColorStop(1, rgba(PALETTE.gold, 0));
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 36, Math.sin(a) * 36);
+      ctx.lineTo(Math.cos(a) * reach, Math.sin(a) * reach);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawHalo(w, h, alpha) {
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    const radius = Math.min(w, h) * 0.42;
+    const glow = ctx.createRadialGradient(cx, cy, radius * 0.2, cx, cy, radius);
+    glow.addColorStop(0, rgba(PALETTE.champagne, alpha * 0.22));
+    glow.addColorStop(0.55, rgba(PALETTE.gold, alpha * 0.1));
+    glow.addColorStop(1, rgba(PALETTE.gold, 0));
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  /** Continuous room tone that builds with the current phase, without covering the type. */
+  function ambientExcitement(phase, warmth) {
+    if (reduceMotion || phase === "day") return;
+    const tick = 0.03 + warmth * 0.08;
     if (Math.random() > tick) return;
 
     switch (phase) {
       case "hour":
-        spawnEmbers(4 + Math.floor(warmth * 6));
-        spawnGlitter(2);
+        spawnFilaments(1);
         break;
       case "half":
-        if (Math.random() < 0.55) spawnRibbonWave(4 + Math.floor(Math.random() * 4));
-        spawnGlitter(3);
-        spawnEmbers(2);
+        if (Math.random() < 0.45) spawnSilk(1);
         break;
       case "ten":
-        if (Math.random() < 0.45) {
-          const o = burstOrigin();
-          spawnBurst(o.x, o.y, 0.85 + Math.random() * 0.4);
-        }
-        spawnStars(2);
-        spawnGlitter(3);
+        if (Math.random() < 0.2) spawnJewelRing(0.7);
         break;
       case "five":
-        spawnMeteors(2 + Math.floor(Math.random() * 3));
-        if (Math.random() < 0.35) {
-          const o = burstOrigin();
-          spawnBurst(o.x, o.y, 1.0 + Math.random() * 0.35);
-        }
-        spawnStars(3);
         break;
       case "bells":
-        {
-          const o = burstOrigin();
-          spawnBurst(o.x, o.y, 1.3 + Math.random() * 0.6);
-          if (Math.random() < 0.5) spawnRing(o.x, o.y, 1.1);
-          spawnConfetti(6);
-          spawnStars(4);
-        }
+        if (Math.random() < 0.35) spawnFoil(1);
         break;
       default:
         break;
@@ -543,10 +698,12 @@
   }
 
   function clearEffects({ keepCelebrate = false } = {}) {
+    fxGen += 1;
     particles = [];
     bursts = [];
     fxMode = "idle";
     fxUntil = 0;
+    flashUntil = 0;
     hideBanner();
     clearFxClasses();
     stopActiveSound();
@@ -554,254 +711,29 @@
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
   }
 
-  function spawnStars(count, spread = 1) {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const colors = [PALETTE.gold, PALETTE.champagne, PALETTE.copper, PALETTE.ruby];
-    for (let i = 0; i < count; i += 1) {
-      particles.push({
-        kind: "star",
-        x: Math.random() * w,
-        y: -20 - Math.random() * h * 0.35 * spread,
-        vx: (Math.random() - 0.5) * 1.1,
-        vy: 0.85 + Math.random() * 2.0,
-        rot: Math.random() * Math.PI,
-        vr: (Math.random() - 0.5) * 0.12,
-        size: 8 + Math.random() * 14,
-        life: 1,
-        decay: 0.00055 + Math.random() * 0.0009,
-        color: mixTone(pick(colors)),
-      });
-    }
-  }
-
-  function spawnGlitter(count) {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const colors = [PALETTE.champagne, PALETTE.gold, PALETTE.cream, PALETTE.rose];
-    for (let i = 0; i < count; i += 1) {
-      particles.push({
-        kind: "glitter",
-        x: Math.random() * w,
-        y: Math.random() * h * 0.5,
-        vx: (Math.random() - 0.5) * 0.7,
-        vy: 0.3 + Math.random() * 1.0,
-        size: 2.4 + Math.random() * 5,
-        life: 1,
-        decay: 0.0007 + Math.random() * 0.0012,
-        color: mixTone(pick(colors)),
-      });
-    }
-  }
-
-  /** Soft rising embers — 1 hour warning */
-  function spawnEmbers(count) {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const colors = [PALETTE.copper, PALETTE.gold, PALETTE.rose, PALETTE.champagne];
-    for (let i = 0; i < count; i += 1) {
-      particles.push({
-        kind: "ember",
-        x: Math.random() * w,
-        y: h + 10 + Math.random() * 100,
-        vx: (Math.random() - 0.5) * 0.45,
-        vy: -(0.85 + Math.random() * 1.8),
-        size: 3.5 + Math.random() * 7,
-        life: 1,
-        decay: 0.0006 + Math.random() * 0.001,
-        wobble: Math.random() * Math.PI * 2,
-        color: mixTone(pick(colors)),
-      });
-    }
-  }
-
-  /** Horizontal ribbon streaks — 30 minute warning */
-  function spawnRibbonWave(count) {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const fromLeft = Math.random() > 0.5;
-    const colors = [PALETTE.gold, PALETTE.ruby, PALETTE.emerald, PALETTE.copper, PALETTE.rose];
-    for (let i = 0; i < count; i += 1) {
-      const y = h * (0.12 + Math.random() * 0.76);
-      particles.push({
-        kind: "ribbon",
-        x: fromLeft ? -60 - Math.random() * 100 : w + 60 + Math.random() * 100,
-        y,
-        vx: (fromLeft ? 1 : -1) * (5.5 + Math.random() * 7),
-        vy: Math.sin(i) * 0.45,
-        length: 70 + Math.random() * 110,
-        width: 3.5 + Math.random() * 5.5,
-        life: 1,
-        decay: 0.0009 + Math.random() * 0.0009,
-        curl: (Math.random() - 0.5) * 0.1,
-        color: mixTone(pick(colors)),
-      });
-    }
-  }
-
-  /** Keep bursts in a readable band — not flying off the far edges. */
-  function burstOrigin() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    return {
-      x: w * (0.18 + Math.random() * 0.64),
-      y: h * (0.12 + Math.random() * 0.38),
-    };
-  }
-
-  function spawnBurst(x, y, strength = 1) {
-    const burstColors = [PALETTE.gold, PALETTE.ruby, PALETTE.emerald, PALETTE.copper, PALETTE.champagne];
-    const color = pick(burstColors);
-    // Cap travel so fireworks bloom nearby instead of racing across the whole screen
-    const maxR = Math.min(
-      70 + strength * 55,
-      Math.min(window.innerWidth, window.innerHeight) * 0.28
-    );
-    bursts.push({
-      x,
-      y,
-      r: 0,
-      max: maxR,
-      life: 1,
-      decay: 0.008 / Math.max(strength, 0.5),
-      rays: 16 + Math.floor(strength * 10),
-      kind: "rays",
-      color,
-    });
-    const n = Math.floor(36 * strength);
-    for (let i = 0; i < n; i += 1) {
-      const a = (Math.PI * 2 * i) / n + Math.random() * 0.2;
-      const speed = (1.4 + Math.random() * 2.2) * Math.min(strength, 2.2);
-      particles.push({
-        kind: "spark",
-        x,
-        y,
-        vx: Math.cos(a) * speed,
-        vy: Math.sin(a) * speed,
-        size: 2.8 + Math.random() * 4.5,
-        life: 1,
-        decay: 0.006 + Math.random() * 0.008,
-        color: mixTone(i % 3 === 0 ? pick(burstColors) : color),
-        drag: 0.96,
-      });
-    }
-  }
-
-  /** Expanding coloured rings — finale */
-  function spawnRing(x, y, strength = 1) {
-    bursts.push({
-      kind: "ring",
-      x,
-      y,
-      r: 6,
-      max: Math.min(90 + strength * 70, Math.min(window.innerWidth, window.innerHeight) * 0.32),
-      life: 1,
-      decay: 0.009 / Math.max(strength, 0.5),
-      line: 3.5 + strength * 2,
-      color: pick([PALETTE.gold, PALETTE.ruby, PALETTE.emerald, PALETTE.champagne]),
-    });
-  }
-
-  /** Fast diagonal meteors — 5 minute warning */
-  function spawnMeteors(count) {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const colors = [PALETTE.ruby, PALETTE.gold, PALETTE.champagne, PALETTE.copper, PALETTE.emerald];
-    for (let i = 0; i < count; i += 1) {
-      const speed = 5.5 + Math.random() * 6;
-      particles.push({
-        kind: "meteor",
-        x: w * (0.05 + Math.random() * 0.7),
-        y: -20 - Math.random() * h * 0.2,
-        vx: 2 + Math.random() * 2.5,
-        vy: speed,
-        length: 28 + Math.random() * 36,
-        width: 2.5 + Math.random() * 3,
-        life: 1,
-        decay: 0.0025 + Math.random() * 0.003,
-        color: mixTone(pick(colors)),
-      });
-    }
-  }
-
-  /** Falling confetti — finale accent */
-  function spawnConfetti(count) {
-    const w = window.innerWidth;
-    for (let i = 0; i < count; i += 1) {
-      particles.push({
-        kind: "confetti",
-        x: Math.random() * w,
-        y: -20 - Math.random() * 140,
-        vx: (Math.random() - 0.5) * 2.8,
-        vy: 1.6 + Math.random() * 3.2,
-        rot: Math.random() * Math.PI,
-        vr: (Math.random() - 0.5) * 0.25,
-        w: 8 + Math.random() * 12,
-        h: 5 + Math.random() * 8,
-        life: 1,
-        decay: 0.00045 + Math.random() * 0.0007,
-        color: mixTone(pick(PALETTE_LIST.filter((c) => c !== PALETTE.ink))),
-      });
-    }
-  }
-
-  function drawStar(x, y, r, rot) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(rot);
-    ctx.beginPath();
-    for (let i = 0; i < 5; i += 1) {
-      const a = (i * 4 * Math.PI) / 5 - Math.PI / 2;
-      const px = Math.cos(a) * r;
-      const py = Math.sin(a) * r;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function ongoingFx(w, h) {
+  function ongoingFx() {
     const t = nowWallMs();
     switch (fxMode) {
       case "hour":
-        if (Math.random() < 0.28) spawnEmbers(8);
-        if (Math.random() < 0.1) spawnGlitter(4);
+        if (Math.random() < 0.28) spawnFilaments(3);
         break;
       case "half":
-        if (Math.random() < 0.14) spawnRibbonWave(10 + Math.floor(Math.random() * 6));
-        if (Math.random() < 0.1) spawnGlitter(8);
-        if (Math.random() < 0.08) spawnEmbers(4);
+        if (Math.random() < 0.12) spawnSilk(2);
         break;
       case "ten":
-        if (Math.random() < 0.16) {
-          const o = burstOrigin();
-          spawnBurst(o.x, o.y, 1.25 + Math.random() * 0.5);
-        }
-        if (Math.random() < 0.08) spawnStars(3);
+        if (Math.random() < 0.035) spawnJewelRing(1);
         break;
       case "five":
-        if (Math.random() < 0.24) spawnMeteors(3 + Math.floor(Math.random() * 4));
-        if (Math.random() < 0.1) spawnStars(4);
-        if (Math.random() < 0.08) {
-          const o = burstOrigin();
-          spawnBurst(o.x, o.y, 1.15);
-        }
+        raySpin += 0.0018;
         break;
       case "bells":
-        if (Math.random() < 0.3) {
-          const o = burstOrigin();
-          spawnBurst(o.x, o.y, 1.65 + Math.random() * 0.75);
-          if (Math.random() < 0.6) spawnRing(o.x, o.y, 1.2 + Math.random() * 0.5);
-        }
-        if (Math.random() < 0.18) spawnConfetti(14);
-        if (Math.random() < 0.14) spawnStars(8);
+        raySpin += 0.0011;
+        if (Math.random() < 0.12) spawnFoil(2);
+        if (Math.random() < 0.02) spawnChimeRing(Math.floor(Math.random() * 12));
         break;
       default:
         break;
     }
-    // keep bells alive until celebrate ends via celebrateUntil, not fxUntil alone
     if (fxUntil && t > fxUntil && fxMode !== "bells") {
       fxMode = "idle";
       clearFxClasses();
@@ -814,31 +746,31 @@
     const h = window.innerHeight;
     ctx.clearRect(0, 0, w, h);
 
-    ongoingFx(w, h);
+    ongoingFx();
+
+    if (fxMode === "hour") drawEdgeWash(w, h, 0.52);
+    if (fxMode === "five") drawSunburst(w, h, 0.28, 28, raySpin);
+    if (fxMode === "bells") {
+      drawHalo(w, h, 1.35);
+      drawSunburst(w, h, 0.26, 36, raySpin);
+    }
+    if (flashUntil && nowWallMs() < flashUntil) {
+      const left = (flashUntil - nowWallMs()) / 900;
+      ctx.fillStyle = rgba(PALETTE.cream, 0.16 * Math.max(left, 0));
+      ctx.fillRect(0, 0, w, h);
+    }
 
     for (let i = bursts.length - 1; i >= 0; i -= 1) {
       const b = bursts[i];
-      b.r += (b.max - b.r) * 0.08;
+      b.r += (b.max - b.r) * 0.035;
       b.life -= b.decay;
       const alpha = Math.max(b.life, 0);
       const bc = b.color || PALETTE.gold;
-      if (b.kind === "ring") {
-        ctx.strokeStyle = rgba(bc, alpha * 0.9);
-        ctx.lineWidth = b.line || 4;
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-        ctx.stroke();
-      } else {
-        ctx.strokeStyle = rgba(bc, alpha * 0.92);
-        ctx.lineWidth = 3.2;
-        for (let r = 0; r < b.rays; r += 1) {
-          const a = (Math.PI * 2 * r) / b.rays;
-          ctx.beginPath();
-          ctx.moveTo(b.x, b.y);
-          ctx.lineTo(b.x + Math.cos(a) * b.r, b.y + Math.sin(a) * b.r);
-          ctx.stroke();
-        }
-      }
+      ctx.strokeStyle = rgba(bc, alpha * (fxMode === "bells" ? 0.55 : 0.78));
+      ctx.lineWidth = b.line || 1.5;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.stroke();
       if (b.life <= 0) bursts.splice(i, 1);
     }
 
@@ -846,106 +778,65 @@
       const p = particles[i];
       p.life -= p.decay;
       const a = Math.max(p.life, 0);
-
       const c = p.color || PALETTE.gold;
-      if (p.kind === "ember") {
-        p.wobble += 0.08;
-        p.x += p.vx + Math.sin(p.wobble) * 0.35;
+
+      if (p.kind === "filament") {
         p.y += p.vy;
-        ctx.fillStyle = rgba(c, a);
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = rgba(PALETTE.cream, a * 0.55);
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * 0.4, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (p.kind === "ribbon") {
-        p.x += p.vx;
-        p.y += p.vy + Math.sin(p.x * 0.02) * p.curl * 20;
-        ctx.strokeStyle = rgba(c, a * 0.95);
-        ctx.lineWidth = p.width;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-        ctx.quadraticCurveTo(
-          p.x - p.vx * 3,
-          p.y + 12,
-          p.x - Math.sign(p.vx) * p.length,
-          p.y + Math.sin(p.x * 0.03) * 20
-        );
-        ctx.stroke();
-      } else if (p.kind === "meteor") {
-        p.x += p.vx;
-        p.y += p.vy;
-        const ang = Math.atan2(p.vy, p.vx);
-        const grad = ctx.createLinearGradient(
-          p.x,
-          p.y,
-          p.x - Math.cos(ang) * p.length,
-          p.y - Math.sin(ang) * p.length
-        );
-        grad.addColorStop(0, rgba(PALETTE.cream, a));
-        grad.addColorStop(0.35, rgba(c, a));
+        const grad = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.length);
+        grad.addColorStop(0, rgba(c, 0));
+        grad.addColorStop(0.5, rgba(c, a * 0.95));
         grad.addColorStop(1, rgba(c, 0));
         ctx.strokeStyle = grad;
         ctx.lineWidth = p.width;
-        ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(p.x, p.y);
-        ctx.lineTo(p.x - Math.cos(ang) * p.length, p.y - Math.sin(ang) * p.length);
+        ctx.lineTo(p.x, p.y + p.length);
         ctx.stroke();
-        ctx.fillStyle = rgba(PALETTE.cream, a);
+      } else if (p.kind === "silk") {
+        p.x += p.vx;
+        const dir = Math.sign(p.vx) || 1;
+        const grad = ctx.createLinearGradient(p.x, p.y, p.x - dir * p.length, p.y);
+        grad.addColorStop(0, rgba(c, Math.min(1, a * 0.95)));
+        grad.addColorStop(1, rgba(c, 0));
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = p.width;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.width * 1.2, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (p.kind === "confetti") {
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x - dir * p.length, p.y);
+        ctx.stroke();
+      } else if (p.kind === "diamond") {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.strokeStyle = rgba(c, a * 0.9);
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        ctx.restore();
+      } else if (p.kind === "foil") {
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.02;
         p.rot += p.vr;
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rot);
-        ctx.fillStyle = rgba(c, a);
+        ctx.fillStyle = rgba(c, a * 0.8);
         ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
         ctx.restore();
-      } else if (p.kind === "star") {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.rot += p.vr;
-        p.vy += 0.01;
-        ctx.fillStyle = rgba(c, a);
-        drawStar(p.x, p.y, p.size, p.rot);
-      } else if (p.kind === "glitter") {
-        p.x += p.vx;
-        p.y += p.vy;
-        ctx.fillStyle = rgba(c, a);
-        ctx.fillRect(p.x, p.y, p.size, p.size);
-      } else {
-        if (p.drag) {
-          p.vx *= p.drag;
-          p.vy *= p.drag;
-        }
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.015;
-        ctx.fillStyle = rgba(c, a);
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
       }
 
       if (
         p.life <= 0 ||
         p.y > h + 80 ||
-        p.y < -120 ||
-        p.x < -160 ||
-        p.x > w + 160
+        p.y < -140 ||
+        p.x < -200 ||
+        p.x > w + 200
       ) {
         particles.splice(i, 1);
       }
     }
+
+    if (particles.length > 180) particles.splice(0, particles.length - 180);
+    if (bursts.length > 24) bursts.splice(0, bursts.length - 24);
   }
 
   function playEffect(id, { testing = false } = {}) {
@@ -970,9 +861,9 @@
       els.celebrate.hidden = true;
     }
 
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-
+    fxGen += 1;
+    particles = [];
+    bursts = [];
     fxMode = id;
     fxUntil = nowWallMs() + cfg.duration;
     for (const cls of cfg.bodyClass.split(/\s+/)) {
@@ -980,48 +871,34 @@
     }
     showBanner(cfg.label, cfg.bannerMs || cfg.duration);
 
-    // Distinct opening volley — punchy for a big TV, still contained
     switch (cfg.style) {
-      case "embers":
-        spawnEmbers(200);
-        spawnGlitter(70);
-        spawnStars(20);
+      case "gilt":
+        spawnFilaments(22);
         break;
-      case "ribbons":
-        spawnRibbonWave(55);
-        spawnGlitter(80);
-        spawnEmbers(30);
-        setTimeout(() => spawnRibbonWave(45), 300);
-        setTimeout(() => spawnRibbonWave(40), 700);
-        setTimeout(() => spawnRibbonWave(35), 1200);
+      case "silk":
+        spawnSilk(8);
+        spawnCornerMarks();
+        later(700, () => spawnSilk(6));
+        later(1500, () => spawnSilk(5));
         break;
-      case "fireworks":
-        spawnBurst(w * 0.28, h * 0.22, 1.55);
-        spawnBurst(w * 0.5, h * 0.16, 1.75);
-        spawnBurst(w * 0.72, h * 0.24, 1.55);
-        spawnBurst(w * 0.38, h * 0.3, 1.35);
-        spawnBurst(w * 0.62, h * 0.28, 1.35);
-        spawnStars(80);
-        spawnGlitter(40);
+      case "rings":
+        spawnCornerMarks();
+        spawnJewelRing(0.8);
+        later(420, () => spawnJewelRing(1));
+        later(900, () => spawnJewelRing(1.2));
         break;
-      case "meteors":
-        spawnMeteors(40);
-        spawnStars(60);
-        spawnGlitter(40);
-        setTimeout(() => spawnMeteors(32), 280);
-        setTimeout(() => spawnMeteors(28), 600);
-        setTimeout(() => spawnMeteors(24), 1000);
+      case "sunburst":
+        raySpin = 0;
+        spawnCornerMarks();
         break;
-      case "finale":
-        spawnConfetti(220);
-        spawnStars(140);
-        spawnGlitter(100);
-        spawnEmbers(40);
-        for (let i = 0; i < 16; i += 1) {
-          const o = burstOrigin();
-          spawnBurst(o.x, o.y, 1.75 + Math.random() * 0.7);
-          if (i % 2 === 0) spawnRing(o.x, o.y, 1.25 + Math.random() * 0.4);
+      case "chimes":
+        raySpin = 0;
+        flashUntil = nowWallMs() + 900;
+        spawnCornerMarks();
+        for (let i = 0; i < 12; i += 1) {
+          later(i * 220, () => spawnChimeRing(i));
         }
+        spawnFoil(18);
         break;
       default:
         break;
@@ -1156,7 +1033,10 @@
 
       if (id === "clear") {
         phaseLockUntil = 0;
+        celebrating = false;
+        els.celebrate.hidden = true;
         playEffect(id, { testing: true });
+        showCountdownCopy();
         updatePhase(Math.max(0, targetMs - nowWallMs()));
         return;
       }
