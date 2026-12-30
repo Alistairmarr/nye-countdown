@@ -142,7 +142,6 @@
     hours: document.querySelector('[data-unit="hours"]'),
     minutes: document.querySelector('[data-unit="minutes"]'),
     seconds: document.querySelector('[data-unit="seconds"]'),
-    ms: document.querySelector('[data-unit="ms"]'),
     canvas: document.getElementById("fx-canvas"),
     testToggle: document.getElementById("test-toggle"),
     testBody: document.getElementById("test-body"),
@@ -159,7 +158,6 @@
   let targetYear = 0;
   let celebrating = false;
   let celebrateUntil = 0;
-  let lastSecond = -1;
   let rafId = 0;
   /** @type {Set<string>} */
   let firedMilestones = new Set();
@@ -215,16 +213,26 @@
     return sync.wallMs + (performance.now() - sync.perfMs);
   }
 
-  function setUnit(el, text) {
-    if (el.textContent !== text) {
-      el.textContent = text;
-    }
+  function padDays(n) {
+    const digits = String(n);
+    return digits.length >= 3 ? digits : digits.padStart(2, "0");
   }
 
-  function tickDigit(el) {
-    el.classList.remove("is-ticking");
-    void el.offsetWidth;
-    el.classList.add("is-ticking");
+  /**
+   * Playfair Display has no tabular figures (digit 1 is much narrower than 0),
+   * so each character is parked in a fixed-width cell. The clock width stays put.
+   */
+  function setUnit(el, text) {
+    if (!el || el.dataset.value === text) return;
+    el.dataset.value = text;
+    const cells = [];
+    for (const ch of text) {
+      const cell = document.createElement("span");
+      cell.className = "digit";
+      cell.textContent = ch;
+      cells.push(cell);
+    }
+    el.replaceChildren(...cells);
   }
 
   function resizeCanvas() {
@@ -1084,22 +1092,15 @@
     const hours = Math.floor((totalMs % 86_400_000) / 3_600_000);
     const minutes = Math.floor((totalMs % 3_600_000) / 60_000);
     const seconds = Math.floor((totalMs % 60_000) / 1000);
-    const ms = Math.floor(totalMs % 1000);
 
-    setUnit(els.days, pad(days, 2));
+    setUnit(els.days, padDays(days));
     setUnit(els.hours, pad(hours, 2));
     setUnit(els.minutes, pad(minutes, 2));
     setUnit(els.seconds, pad(seconds, 2));
-    setUnit(els.ms, pad(ms, 3));
-
-    if (seconds !== lastSecond) {
-      tickDigit(els.seconds);
-      lastSecond = seconds;
-    }
 
     els.countdown.setAttribute(
       "aria-label",
-      `${days} days, ${hours} hours, ${minutes} minutes, ${seconds} seconds, ${ms} milliseconds remaining`
+      `${days} days, ${hours} hours, ${minutes} minutes, ${seconds} seconds remaining`
     );
   }
 
