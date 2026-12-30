@@ -74,12 +74,16 @@
         <p class="banner-text" id="milestone-text"></p>
       </div>
 
-      <section class="celebrate" id="celebrate" hidden>
-        <p class="celebrate-title">Happy New Year</p>
-        <p class="celebrate-script">The bells!</p>
-        <p class="celebrate-year" id="celebrate-year"></p>
-      </section>
     </main>
+
+    <section class="finale" id="finale" hidden>
+      <p class="finale-title" id="finale-title">Happy New Year</p>
+      <div class="finale-anniversary" id="finale-anniversary" hidden>
+        <p class="finale-kicker">Ancrum Fete</p>
+        <p class="finale-date">12 June 2027</p>
+        <p class="finale-note">50th anniversary</p>
+      </div>
+    </section>
 
     <!-- Temporary test panel — remove nearer the night -->
     <aside class="test-panel" id="test-panel" aria-label="Effect test menu">
@@ -92,7 +96,8 @@
         <button type="button" data-test="half">30 minute warning</button>
         <button type="button" data-test="ten">10 minute warning</button>
         <button type="button" data-test="five">5 minute warning</button>
-        <button type="button" data-test="bells">The bells</button>
+        <button type="button" data-test="bells">Happy New Year</button>
+        <button type="button" data-test="anniversary">50th anniversary</button>
         <button type="button" data-test="clear">Clear effects</button>
         <button type="button" id="mute-toggle" aria-pressed="false">
           Sound: on

@@ -2,8 +2,11 @@
   "use strict";
 
   const RESYNC_MS = 30_000;
-  const CELEBRATE_MS = 60_000;
+  const CELEBRATE_MS = 180_000;
   const BANNER_MS = 18_000;
+  const ANNIVERSARY_MS = 20_000;
+  const ANNIVERSARY_LINE = "Ancrum Fete · 12 June 2027 · 50th anniversary";
+  const FINALE_KEY = "nye-celebrate-at";
 
   const MILESTONES = [
     { id: "hour", atMs: 3_600_000, label: "One hour to the bells" },
@@ -51,10 +54,10 @@
       bodyClass: "fx-five",
     },
     bells: {
-      label: "Happy New Year — the bells!",
+      label: "Happy New Year",
       style: "chimes",
       duration: CELEBRATE_MS,
-      bannerMs: 40_000,
+      bannerMs: 0,
       bodyClass: "fx-bells is-celebrate",
     },
   };
@@ -132,8 +135,9 @@
     headline: document.getElementById("headline"),
     support: document.getElementById("support"),
     countdown: document.getElementById("countdown"),
-    celebrate: document.getElementById("celebrate"),
-    celebrateYear: document.getElementById("celebrate-year"),
+    finale: document.getElementById("finale"),
+    finaleTitle: document.getElementById("finale-title"),
+    finaleAnniversary: document.getElementById("finale-anniversary"),
     banner: document.getElementById("milestone-banner"),
     bannerText: document.getElementById("milestone-text"),
     days: document.querySelector('[data-unit="days"]'),
@@ -156,6 +160,7 @@
   let targetYear = 0;
   let celebrating = false;
   let celebrateUntil = 0;
+  let holdingAnniversary = false;
   let rafId = 0;
   /** @type {Set<string>} */
   let firedMilestones = new Set();
@@ -230,6 +235,7 @@
 
   function showBanner(text, ms = BANNER_MS) {
     els.bannerText.textContent = text;
+    els.banner.classList.toggle("banner-note", text === ANNIVERSARY_LINE);
     els.banner.hidden = false;
     bannerUntil = nowWallMs() + ms;
   }
@@ -851,14 +857,21 @@
     playWarningSound(id);
 
     if (reduceMotion && !testing) {
-      showBanner(cfg.label, cfg.bannerMs || BANNER_MS);
+      if (id !== "bells") {
+        showBanner(cfg.label, cfg.bannerMs || BANNER_MS);
+        later((cfg.bannerMs || BANNER_MS) + 200, () => {
+          if (celebrating || holdingAnniversary) return;
+          showBanner(ANNIVERSARY_LINE, ANNIVERSARY_MS);
+        });
+      }
       return;
     }
 
     clearFxClasses();
     if (id !== "bells") {
       celebrating = false;
-      els.celebrate.hidden = true;
+      holdingAnniversary = false;
+      hideFinale();
     }
 
     fxGen += 1;
@@ -869,7 +882,15 @@
     for (const cls of cfg.bodyClass.split(/\s+/)) {
       if (cls) document.body.classList.add(cls);
     }
-    showBanner(cfg.label, cfg.bannerMs || cfg.duration);
+    if (id !== "bells") {
+      showBanner(cfg.label, cfg.bannerMs || cfg.duration);
+      later((cfg.duration || BANNER_MS) + 200, () => {
+        if (celebrating || holdingAnniversary) return;
+        showBanner(ANNIVERSARY_LINE, ANNIVERSARY_MS);
+      });
+    } else {
+      hideBanner();
+    }
 
     switch (cfg.style) {
       case "gilt":
@@ -905,21 +926,62 @@
     }
   }
 
+  function hideFinale() {
+    els.finale.hidden = true;
+    els.finaleTitle.hidden = false;
+    els.finaleAnniversary.hidden = true;
+    document.body.classList.remove("is-celebrate", "is-anniversary");
+  }
+
+  function rememberFinale(startedAt) {
+    try {
+      sessionStorage.setItem(FINALE_KEY, String(startedAt));
+    } catch {
+      /* private mode */
+    }
+  }
+
+  function forgetFinale() {
+    try {
+      sessionStorage.removeItem(FINALE_KEY);
+    } catch {
+      /* private mode */
+    }
+  }
+
   function showCountdownCopy() {
     els.headline.textContent = `Countdown to ${targetYear}`;
     els.support.textContent = "Ancrum Fete New Year’s Eve party";
-    els.celebrate.hidden = true;
-    document.body.classList.remove("is-celebrate");
+    holdingAnniversary = false;
+    hideFinale();
   }
 
-  function showCelebrate(year) {
+  function showCelebrate(startedAt = nowWallMs()) {
     celebrating = true;
-    celebrateUntil = nowWallMs() + CELEBRATE_MS;
-    els.celebrate.hidden = false;
-    els.celebrateYear.textContent = String(year);
-    els.headline.textContent = "The year begins";
-    els.support.textContent = "Happy New Year from Ancrum Bowling Club.";
+    holdingAnniversary = false;
+    celebrateUntil = startedAt + CELEBRATE_MS;
+    rememberFinale(startedAt);
+    document.body.classList.add("is-celebrate");
+    document.body.classList.remove("is-anniversary");
+    els.finale.hidden = false;
+    els.finaleTitle.hidden = false;
+    els.finaleAnniversary.hidden = true;
+    hideBanner();
     playEffect("bells");
+  }
+
+  function showAnniversaryHold() {
+    celebrating = false;
+    holdingAnniversary = true;
+    celebrateUntil = 0;
+    clearEffects();
+    phaseLockUntil = 0;
+    applyPhase("day", 0);
+    document.body.classList.add("is-anniversary");
+    els.finale.hidden = false;
+    els.finaleTitle.hidden = true;
+    els.finaleAnniversary.hidden = false;
+    hideBanner();
   }
 
   function retarget(fromWallMs) {
@@ -968,9 +1030,14 @@
     const wall = nowWallMs();
     const remaining = targetMs - wall;
 
+    if (holdingAnniversary) {
+      updateFx();
+      rafId = requestAnimationFrame(frame);
+      return;
+    }
+
     if (!celebrating && remaining <= 0) {
-      const arrivedYear = targetYear;
-      showCelebrate(arrivedYear);
+      showCelebrate(wall);
       targetMs = nextNewYearMs(wall + 1);
       targetYear = yearOfTarget(targetMs);
       firedMilestones = new Set();
@@ -980,10 +1047,7 @@
       render(0);
       updatePhase(0);
       if (wall >= celebrateUntil) {
-        celebrating = false;
-        clearEffects();
-        showCountdownCopy();
-        updatePhase(targetMs - nowWallMs());
+        showAnniversaryHold();
       }
     } else {
       render(remaining);
@@ -1022,29 +1086,33 @@
       if (!btn) return;
       unlockAudioFromGesture();
       const id = btn.getAttribute("data-test");
-      if (id === "bells") {
-        els.celebrate.hidden = false;
-        els.celebrateYear.textContent = String(targetYear);
-        document.body.classList.add("is-celebrate");
-      } else if (id !== "clear") {
-        els.celebrate.hidden = true;
-        document.body.classList.remove("is-celebrate");
-      }
 
       if (id === "clear") {
         phaseLockUntil = 0;
         celebrating = false;
-        els.celebrate.hidden = true;
+        holdingAnniversary = false;
+        forgetFinale();
         playEffect(id, { testing: true });
         showCountdownCopy();
         updatePhase(Math.max(0, targetMs - nowWallMs()));
         return;
       }
 
-      const phase = id === "bells" ? "bells" : id;
+      if (id === "anniversary") {
+        showAnniversaryHold();
+        rememberFinale(nowWallMs() - CELEBRATE_MS);
+        return;
+      }
+
+      if (id === "bells") {
+        lockPhase("bells", CELEBRATE_MS);
+        showCelebrate();
+        return;
+      }
+
       const cfg = FX_LADDER[id];
-      // Lock atmosphere so the rAF loop doesn't snap back to "day" (~weeks out)
-      lockPhase(phase, (cfg && cfg.duration) || 20_000);
+      // Lock atmosphere through the warning and the anniversary note that follows
+      lockPhase(id, ((cfg && cfg.duration) || 20_000) + ANNIVERSARY_MS);
       playEffect(id, { testing: true });
     });
   }
@@ -1064,6 +1132,21 @@
     const wall = resyncWallClock();
     retarget(wall);
 
+    let finaleStarted = 0;
+    try {
+      finaleStarted = Number(sessionStorage.getItem(FINALE_KEY)) || 0;
+    } catch {
+      finaleStarted = 0;
+    }
+    if (finaleStarted && wall - finaleStarted < 12 * 60 * 60 * 1000) {
+      if (wall - finaleStarted < CELEBRATE_MS) {
+        lockPhase("bells", CELEBRATE_MS - (wall - finaleStarted));
+        showCelebrate(finaleStarted);
+      } else {
+        showAnniversaryHold();
+      }
+    }
+
     // Mark milestones already passed so a late open doesn't fire old warnings
     const remaining = targetMs - wall;
     for (const m of MILESTONES) {
@@ -1075,7 +1158,7 @@
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
         const w = resyncWallClock();
-        if (!celebrating) {
+        if (!celebrating && !holdingAnniversary) {
           const next = nextNewYearMs(w);
           if (next !== targetMs) {
             retarget(w);
