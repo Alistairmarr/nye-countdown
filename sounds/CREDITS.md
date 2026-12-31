@@ -11,7 +11,8 @@ Remixed stems are loudness-normalised MP3s (`hour`, `half`, `ten`, `five`/`klaxo
 
 ## Auld Lang Syne
 
-- **Recording:** Frank C. Stanley, “Auld Lang Syne”, 1910, Indestructible Record #1267.
-- **Source:** Wikimedia Commons, [File:Auld Lang Syne.ogg](https://commons.wikimedia.org/wiki/File:Auld_Lang_Syne.ogg), from the UCSB Cylinder Audio Archive. The Commons copy had click removal only.
-- **Licence:** Public domain. The song (Robert Burns, died 1796) and the 1910 recording are out of copyright. Commons marks the recording public domain in the United States because it was published before 1926, and free of known restrictions. In the UK, a sound recording published before 1 January 1963 is out of copyright 50 years after it was made.
-- **This site:** `auld-lang-syne.mp3` is a loudness-normalised MP3 of that recording, hosted for playback at 00:01.
+- **Recording:** Tomas Peter, “Auld Lang Syne”, sung for LibriVox Christmas Carol Collection 2021.
+- **Performer:** Tomas Peter. Words by Robert Burns; tune a traditional Scottish air.
+- **Source URL:** [LibriVox catalog](https://librivox.org/christmas-carol-collection-2021-by-various/), section 05. Audio file: [ccc21_auldlangsyne_tp.mp3](https://archive.org/download/christmas_carol_collection_2021_2112_librivox/ccc21_auldlangsyne_tp.mp3) from the Internet Archive item [christmas_carol_collection_2021_2112_librivox](https://archive.org/details/christmas_carol_collection_2021_2112_librivox).
+- **Licence:** Public domain. LibriVox volunteers donate their recordings to the public domain, and LibriVox states that anyone may copy, host, broadcast, and remix them without permission ([LibriVox public domain policy](https://librivox.org/pages/public-domain/)). The recording itself says that all LibriVox recordings are in the public domain. The Burns text and the traditional tune are public domain. LibriVox notes that its recordings are public domain in the United States and asks listeners elsewhere to check local law; this site relies on that public-domain dedication for hosting, playback, and redistribution.
+- **This site:** `auld-lang-syne.mp3` is the sung portion only. The spoken LibriVox introduction and closing line were trimmed off, and the result was loudness-normalised to sit with the midnight cheers. Playback starts at local 00:02, with bouncing-ball lyrics timed to this performance.
