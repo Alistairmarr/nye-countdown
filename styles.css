@@ -85,6 +85,58 @@ body.phase-day {
   --paper-deep: #0a0908;
 }
 
+/* 3 hours — a faint candle warmth at the corners */
+body.phase-three {
+  --ink: #f7f0e6;
+  --ink-soft: #d6c6aa;
+  --paper: #14110e;
+  --paper-deep: #0b0a08;
+}
+
+body.phase-three .atmosphere {
+  background:
+    radial-gradient(42% 32% at 0% 0%, rgba(232, 213, 163, 0.1) 0%, transparent 58%),
+    radial-gradient(40% 30% at 100% 100%, rgba(138, 106, 46, 0.12) 0%, transparent 55%),
+    linear-gradient(180deg, #171410 0%, #0d0b09 100%);
+}
+
+body.phase-three .atmosphere::after {
+  opacity: 0.28;
+  background:
+    radial-gradient(circle at 8% 10%, rgba(232, 213, 163, 0.1), transparent 24%),
+    radial-gradient(circle at 92% 90%, rgba(197, 160, 89, 0.08), transparent 22%);
+}
+
+body.phase-three .countdown {
+  box-shadow: 0 0 40px 26px rgba(8, 7, 6, 0.5);
+}
+
+/* 2 hours — a little more copper at the edges, still quieter than the hour */
+body.phase-two {
+  --ink: #f8f1e5;
+  --ink-soft: #d9c7a8;
+  --paper: #15120e;
+  --paper-deep: #0c0a08;
+}
+
+body.phase-two .atmosphere {
+  background:
+    radial-gradient(52% 36% at 0% 50%, rgba(196, 120, 59, 0.12) 0%, transparent 52%),
+    radial-gradient(50% 34% at 100% 48%, rgba(197, 160, 89, 0.12) 0%, transparent 50%),
+    linear-gradient(180deg, #18140f 0%, #0d0b09 100%);
+}
+
+body.phase-two .atmosphere::after {
+  opacity: 0.34;
+  background:
+    linear-gradient(90deg, rgba(196, 120, 59, 0.1), transparent 16%),
+    linear-gradient(270deg, rgba(197, 160, 89, 0.1), transparent 16%);
+}
+
+body.phase-two .countdown {
+  box-shadow: 0 0 41px 26px rgba(8, 7, 6, 0.52);
+}
+
 /* 1 hour — a warmer page, still quiet */
 body.phase-hour {
   --ink: #f8f1e4;
