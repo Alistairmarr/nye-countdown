@@ -174,6 +174,8 @@
   ];
 
   const MILESTONES = [
+    { id: "three", atMs: 10_800_000, label: "Three hours to the bells" },
+    { id: "two", atMs: 7_200_000, label: "Two hours to the bells" },
     { id: "hour", atMs: 3_600_000, label: "One hour to the bells" },
     { id: "half", atMs: 1_800_000, label: "Thirty minutes to go" },
     { id: "ten", atMs: 600_000, label: "Ten minutes — nearly there" },
@@ -183,6 +185,8 @@
   /**
    * Each milestone has its own designed effect, and the room gets more composed
    * and more intense toward midnight.
+   * three = a few slow champagne motes in the corners
+   * two   = short copper arcs held to the side margins
    * hour  = gilt light rising at the edges
    * half  = hairline silk drawn across the top and foot of the page
    * ten   = jewel rings opening behind the clock
@@ -190,6 +194,20 @@
    * bells = twelve measured rings, a gold halo, and quiet foil at the margins
    */
   const FX_LADDER = {
+    three: {
+      label: "Three hours to the bells",
+      style: "candle",
+      duration: 16_000,
+      bannerMs: 16_000,
+      bodyClass: "fx-three",
+    },
+    two: {
+      label: "Two hours to the bells",
+      style: "copper",
+      duration: 18_000,
+      bannerMs: 18_000,
+      bodyClass: "fx-two",
+    },
     hour: {
       label: "One hour to the bells",
       style: "gilt",
@@ -228,6 +246,8 @@
   };
 
   const FX_BODY_CLASSES = [
+    "fx-three",
+    "fx-two",
     "fx-hour",
     "fx-half",
     "fx-ten",
@@ -238,6 +258,8 @@
 
   const PHASE_CLASSES = [
     "phase-day",
+    "phase-three",
+    "phase-two",
     "phase-hour",
     "phase-half",
     "phase-ten",
@@ -256,6 +278,8 @@
 
   /** Hosted MP3s on GitHub Pages (./sounds/). Synth is fallback only. */
   const SOUND_FILES = {
+    three: "./sounds/three.mp3",
+    two: "./sounds/two.mp3",
     hour: "./sounds/hour.mp3",
     half: "./sounds/half.mp3",
     ten: "./sounds/ten.mp3",
@@ -662,6 +686,7 @@
 
   /**
    * Synth fallback if an MP3 fails to load/play.
+   * three: quiet glass · two: short horn and glass
    * hour: soft chime · half: double chime · ten: fanfare
    * five: klaxon tones · bells: celebratory peal
    */
@@ -671,6 +696,16 @@
     const t0 = ctx.currentTime + 0.02;
 
     switch (id) {
+      case "three":
+        playTone(1318.5, t0, 0.28, "sine", 0.12);
+        playTone(1760, t0 + 0.04, 0.22, "triangle", 0.06);
+        playTone(1174.7, t0 + 0.62, 0.26, "sine", 0.1);
+        break;
+      case "two":
+        playTone(220, t0, 0.55, "sawtooth", 0.08);
+        playTone(330, t0 + 0.08, 0.7, "triangle", 0.1);
+        playTone(1568, t0 + 0.85, 0.24, "sine", 0.11);
+        break;
       case "hour":
         playTone(196, t0, 2.0, "sine", 0.18);
         playTone(392, t0, 1.8, "sine", 0.22);
@@ -889,6 +924,8 @@
     if (remaining <= 600_000) return "ten";
     if (remaining <= 1_800_000) return "half";
     if (remaining <= 3_600_000) return "hour";
+    if (remaining <= 7_200_000) return "two";
+    if (remaining <= 10_800_000) return "three";
     return "day";
   }
 
@@ -898,6 +935,8 @@
     if (phase === "ten") return 0.78;
     if (phase === "half") return 0.55;
     if (phase === "hour") return 0.32;
+    if (phase === "two") return 0.22;
+    if (phase === "three") return 0.14;
     if (remaining <= 3_600_000) {
       return Math.pow(1 - Math.max(0, remaining) / 3_600_000, 0.85);
     }
@@ -931,6 +970,53 @@
   function edgeX() {
     const w = window.innerWidth;
     return Math.random() < 0.5 ? w * Math.random() * 0.16 : w * (0.84 + Math.random() * 0.16);
+  }
+
+  function cornerX() {
+    const w = window.innerWidth;
+    return Math.random() < 0.5
+      ? w * (0.02 + Math.random() * 0.1)
+      : w * (0.88 + Math.random() * 0.1);
+  }
+
+  /** Slow champagne motes — 3 hours. Stay in the corners so the clock stays clear. */
+  function spawnMotes(count) {
+    const h = window.innerHeight;
+    for (let i = 0; i < count; i += 1) {
+      const fromFoot = Math.random() < 0.55;
+      particles.push({
+        kind: "mote",
+        x: cornerX(),
+        y: fromFoot ? h * (0.78 + Math.random() * 0.18) : h * (0.04 + Math.random() * 0.12),
+        vx: (Math.random() - 0.5) * 0.12,
+        vy: fromFoot ? -(0.12 + Math.random() * 0.16) : 0.04 + Math.random() * 0.06,
+        size: 7 + Math.random() * 9,
+        life: 1,
+        decay: 0.00035 + Math.random() * 0.00025,
+        color: pick([PALETTE.champagne, PALETTE.gold, PALETTE.cream]),
+      });
+    }
+  }
+
+  /** Short copper curves — 2 hours. Kept outside the countdown columns. */
+  function spawnCopperArcs(count) {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    for (let i = 0; i < count; i += 1) {
+      const left = i % 2 === 0;
+      const length = h * (0.16 + Math.random() * 0.1);
+      particles.push({
+        kind: "arc",
+        x: left ? w * (0.035 + Math.random() * 0.03) : w * (0.935 + Math.random() * 0.03),
+        y: h * (0.18 + Math.random() * 0.5),
+        bulge: (left ? 1 : -1) * w * (0.018 + Math.random() * 0.012),
+        length,
+        width: 1.8 + Math.random() * 0.7,
+        life: 1,
+        decay: 0.00055 + Math.random() * 0.00025,
+        color: pick([PALETTE.copper, PALETTE.gold, [168, 112, 62]]),
+      });
+    }
   }
 
   /** Quiet gilt light — 1 hour. Kept to the side margins so the clock stays clear. */
@@ -1049,6 +1135,22 @@
     });
   }
 
+  function drawCornerGlow(w, h, alpha) {
+    const spots = [
+      [0, 0],
+      [w, 0],
+      [0, h],
+      [w, h],
+    ];
+    spots.forEach(([x, y]) => {
+      const glow = ctx.createRadialGradient(x, y, 0, x, y, Math.min(w, h) * 0.28);
+      glow.addColorStop(0, rgba(PALETTE.champagne, alpha));
+      glow.addColorStop(1, rgba(PALETTE.champagne, 0));
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+    });
+  }
+
   function drawEdgeWash(w, h, alpha) {
     const left = ctx.createLinearGradient(0, 0, w * 0.18, 0);
     left.addColorStop(0, rgba(PALETTE.gold, alpha));
@@ -1104,6 +1206,12 @@
     if (Math.random() > tick) return;
 
     switch (phase) {
+      case "three":
+        if (Math.random() < 0.35) spawnMotes(1);
+        break;
+      case "two":
+        if (Math.random() < 0.28) spawnMotes(1);
+        break;
       case "hour":
         spawnFilaments(1);
         break;
@@ -1157,6 +1265,13 @@
   function ongoingFx() {
     const t = nowWallMs();
     switch (fxMode) {
+      case "three":
+        if (Math.random() < 0.16) spawnMotes(2);
+        break;
+      case "two":
+        if (Math.random() < 0.08) spawnCopperArcs(2);
+        if (Math.random() < 0.12) spawnMotes(1);
+        break;
       case "hour":
         if (Math.random() < 0.28) spawnFilaments(3);
         break;
@@ -1191,6 +1306,11 @@
 
     ongoingFx();
 
+    if (fxMode === "three") drawCornerGlow(w, h, 0.22);
+    if (fxMode === "two") {
+      drawCornerGlow(w, h, 0.3);
+      drawEdgeWash(w, h, 0.22);
+    }
     if (fxMode === "hour") drawEdgeWash(w, h, 0.52);
     if (fxMode === "five") drawSunburst(w, h, 0.28, 28, raySpin);
     if (fxMode === "bells") {
@@ -1255,6 +1375,24 @@
         ctx.lineWidth = 1.2;
         ctx.strokeRect(-p.size / 2, -p.size / 2, p.size, p.size);
         ctx.restore();
+      } else if (p.kind === "mote") {
+        p.x += p.vx;
+        p.y += p.vy;
+        const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
+        glow.addColorStop(0, rgba(c, a * 0.9));
+        glow.addColorStop(0.45, rgba(c, a * 0.35));
+        glow.addColorStop(1, rgba(c, 0));
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.kind === "arc") {
+        ctx.strokeStyle = rgba(c, a * 0.82);
+        ctx.lineWidth = p.width;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.quadraticCurveTo(p.x + p.bulge, p.y + p.length * 0.5, p.x, p.y + p.length);
+        ctx.stroke();
       } else if (p.kind === "foil") {
         p.x += p.vx;
         p.y += p.vy;
@@ -1331,6 +1469,15 @@
     }
 
     switch (cfg.style) {
+      case "candle":
+        spawnMotes(10);
+        later(900, () => spawnMotes(6));
+        break;
+      case "copper":
+        spawnMotes(8);
+        spawnCopperArcs(4);
+        later(700, () => spawnCopperArcs(2));
+        break;
       case "gilt":
         spawnFilaments(22);
         break;
@@ -1609,10 +1756,11 @@
       }
     }
 
-    // Mark milestones already passed so a late open doesn't fire old warnings
+    // Mark milestones already more than 2s past so a late open doesn't fire old warnings.
+    // Within that window, leave them for checkMilestones so the notice can still play.
     const remaining = targetMs - wall;
     for (const m of MILESTONES) {
-      if (remaining <= m.atMs) firedMilestones.add(m.id);
+      if (remaining <= m.atMs - 2_000) firedMilestones.add(m.id);
     }
     updatePhase(remaining);
     maybePlayAuldLangSyne(wall);
