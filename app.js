@@ -4,7 +4,9 @@
   const RESYNC_MS = 30_000;
   const CELEBRATE_MS = 180_000;
   const BANNER_MS = 18_000;
-  const ANNIVERSARY_MS = 20_000;
+  const WARNING_MS = 60_000;
+  const ANNIVERSARY_MS = 30_000;
+  const LAST_TEN_MS = 10_000;
   const ANNIVERSARY_LINE = "Ancrum Fete · 12 June 2027 · 50th anniversary";
   const ANNIVERSARY_SCROLL_EVERY_MS = 600_000;
   const ANNIVERSARY_SCROLL_MS = 18_000;
@@ -197,43 +199,43 @@
     three: {
       label: "Three hours to the bells",
       style: "candle",
-      duration: 16_000,
-      bannerMs: 16_000,
+      duration: WARNING_MS,
+      bannerMs: WARNING_MS,
       bodyClass: "fx-three",
     },
     two: {
       label: "Two hours to the bells",
       style: "copper",
-      duration: 18_000,
-      bannerMs: 18_000,
+      duration: WARNING_MS,
+      bannerMs: WARNING_MS,
       bodyClass: "fx-two",
     },
     hour: {
       label: "One hour to the bells",
       style: "gilt",
-      duration: 22_000,
-      bannerMs: 22_000,
+      duration: WARNING_MS,
+      bannerMs: WARNING_MS,
       bodyClass: "fx-hour",
     },
     half: {
       label: "Thirty minutes to go",
       style: "silk",
-      duration: 26_000,
-      bannerMs: 26_000,
+      duration: WARNING_MS,
+      bannerMs: WARNING_MS,
       bodyClass: "fx-half",
     },
     ten: {
       label: "Ten minutes — nearly there",
       style: "rings",
-      duration: 30_000,
-      bannerMs: 30_000,
+      duration: WARNING_MS,
+      bannerMs: WARNING_MS,
       bodyClass: "fx-ten",
     },
     five: {
       label: "Five minutes to midnight",
       style: "sunburst",
-      duration: 36_000,
-      bannerMs: 36_000,
+      duration: WARNING_MS,
+      bannerMs: WARNING_MS,
       bodyClass: "fx-five",
     },
     bells: {
@@ -332,6 +334,9 @@
     bannerText: document.getElementById("milestone-text"),
     anniversaryScroll: document.getElementById("anniversary-scroll"),
     anniversaryScrollText: document.getElementById("anniversary-scroll-text"),
+    warningAnniversary: document.getElementById("warning-anniversary"),
+    lastTen: document.getElementById("last-ten"),
+    lastTenDigit: document.getElementById("last-ten-digit"),
     karaoke: document.getElementById("karaoke"),
     karaokeLine: document.getElementById("karaoke-line"),
     karaokeNext: document.getElementById("karaoke-next"),
@@ -357,6 +362,8 @@
   let celebrating = false;
   let celebrateUntil = 0;
   let holdingAnniversary = false;
+  let warningAnniversaryUntil = 0;
+  let lastTenPreviewUntil = 0;
   let rafId = 0;
   /** @type {Set<string>} */
   let firedMilestones = new Set();
@@ -461,6 +468,8 @@
 
   function anniversaryScrollBlocked() {
     if (celebrating || holdingAnniversary) return true;
+    if (warningAnniversaryUntil) return true;
+    if (lastTenPreviewUntil || document.body.classList.contains("is-last-ten")) return true;
     if (fxMode !== "idle") return true;
     if (els.banner && !els.banner.hidden) return true;
     return false;
@@ -1256,6 +1265,7 @@
     fxUntil = 0;
     flashUntil = 0;
     hideBanner();
+    hideWarningAnniversary();
     clearFxClasses();
     stopActiveSound();
     if (keepCelebrate) document.body.classList.add("is-celebrate");
@@ -1434,10 +1444,10 @@
 
     if (reduceMotion && !testing) {
       if (id !== "bells") {
-        showBanner(cfg.label, cfg.bannerMs || BANNER_MS);
-        later((cfg.bannerMs || BANNER_MS) + 200, () => {
+        showBanner(cfg.label, cfg.bannerMs || WARNING_MS);
+        later((cfg.bannerMs || WARNING_MS) + 200, () => {
           if (celebrating || holdingAnniversary) return;
-          showBanner(ANNIVERSARY_LINE, ANNIVERSARY_MS);
+          showWarningAnniversary();
         });
       }
       return;
@@ -1460,9 +1470,9 @@
     }
     if (id !== "bells") {
       showBanner(cfg.label, cfg.bannerMs || cfg.duration);
-      later((cfg.duration || BANNER_MS) + 200, () => {
+      later((cfg.duration || WARNING_MS) + 200, () => {
         if (celebrating || holdingAnniversary) return;
-        showBanner(ANNIVERSARY_LINE, ANNIVERSARY_MS);
+        showWarningAnniversary();
       });
     } else {
       hideBanner();
@@ -1511,6 +1521,43 @@
     }
   }
 
+  function showWarningAnniversary() {
+    clearEffects();
+    warningAnniversaryUntil = nowWallMs() + ANNIVERSARY_MS;
+    if (els.warningAnniversary) {
+      els.warningAnniversary.hidden = false;
+      els.warningAnniversary.textContent = ANNIVERSARY_LINE;
+    }
+    document.body.classList.add("is-warning-anniversary");
+    hideAnniversaryScroll();
+  }
+
+  function hideWarningAnniversary() {
+    warningAnniversaryUntil = 0;
+    if (els.warningAnniversary) els.warningAnniversary.hidden = true;
+    document.body.classList.remove("is-warning-anniversary");
+  }
+
+  function lastTenSecond(remaining) {
+    return Math.max(1, Math.ceil(remaining / 1000));
+  }
+
+  function showLastTen(second) {
+    if (!els.lastTen || !els.lastTenDigit) return;
+    hideWarningAnniversary();
+    hideBanner();
+    hideAnniversaryScroll();
+    els.lastTen.hidden = false;
+    els.lastTenDigit.textContent = String(second);
+    document.body.classList.add("is-last-ten");
+  }
+
+  function hideLastTen() {
+    lastTenPreviewUntil = 0;
+    if (els.lastTen) els.lastTen.hidden = true;
+    document.body.classList.remove("is-last-ten");
+  }
+
   function hideFinale() {
     els.finale.hidden = true;
     els.finaleTitle.hidden = false;
@@ -1553,6 +1600,8 @@
     els.finaleAnniversary.hidden = true;
     hideBanner();
     hideAnniversaryScroll();
+    hideLastTen();
+    hideWarningAnniversary();
     playEffect("bells");
   }
 
@@ -1619,6 +1668,7 @@
 
     if (holdingAnniversary) {
       hideAnniversaryScroll();
+      hideLastTen();
       updateKaraoke();
       updateFx();
       rafId = requestAnimationFrame(frame);
@@ -1626,6 +1676,7 @@
     }
 
     if (!celebrating && remaining <= 0) {
+      hideLastTen();
       showCelebrate(wall);
       targetMs = nextNewYearMs(wall + 1);
       targetYear = yearOfTarget(targetMs);
@@ -1638,7 +1689,17 @@
       if (wall >= celebrateUntil) {
         showAnniversaryHold();
       }
+    } else if (remaining > 0 && remaining <= LAST_TEN_MS) {
+      lastTenPreviewUntil = 0;
+      showLastTen(lastTenSecond(remaining));
+      updatePhase(remaining);
+    } else if (lastTenPreviewUntil && wall < lastTenPreviewUntil) {
+      showLastTen(lastTenSecond(lastTenPreviewUntil - wall));
     } else {
+      if (lastTenPreviewUntil) hideLastTen();
+      if (warningAnniversaryUntil && wall >= warningAnniversaryUntil) {
+        hideWarningAnniversary();
+      }
       render(remaining);
       checkMilestones(remaining);
       updatePhase(remaining);
@@ -1687,9 +1748,19 @@
         holdingAnniversary = false;
         forgetFinale();
         stopAuldLangSyne();
+        hideLastTen();
+        hideWarningAnniversary();
         playEffect(id, { testing: true });
         showCountdownCopy();
         updatePhase(Math.max(0, targetMs - nowWallMs()));
+        return;
+      }
+
+      if (id === "lastten") {
+        clearEffects();
+        hideWarningAnniversary();
+        lastTenPreviewUntil = nowWallMs() + LAST_TEN_MS;
+        showLastTen(10);
         return;
       }
 
@@ -1717,7 +1788,7 @@
 
       const cfg = FX_LADDER[id];
       // Lock atmosphere through the warning and the anniversary note that follows
-      lockPhase(id, ((cfg && cfg.duration) || 20_000) + ANNIVERSARY_MS);
+      lockPhase(id, ((cfg && cfg.duration) || WARNING_MS) + ANNIVERSARY_MS);
       playEffect(id, { testing: true });
     });
   }
