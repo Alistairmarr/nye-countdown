@@ -825,17 +825,6 @@ body.is-anniversary .atmosphere {
     linear-gradient(180deg, #161310 0%, #0c0b0a 100%);
 }
 
-.test-panel,
-.test-toggle,
-.test-body,
-.test-body button {
-  color: #f6efe4;
-}
-
-.test-note {
-  color: #d2c3a6;
-}
-
 body.phase-five .banner,
 body.phase-bells .banner,
 body.fx-five .banner,
@@ -850,173 +839,6 @@ body.phase-bells .banner-text,
 body.fx-five .banner-text,
 body.fx-bells .banner-text {
   color: #fff8f0;
-}
-
-
-/* Bouncing-ball lyrics, sized for a 60-inch TV. Sits above the finale. */
-.karaoke {
-  position: fixed;
-  left: 4vw;
-  right: 4vw;
-  bottom: 4.5vh;
-  z-index: 4;
-  pointer-events: none;
-  text-align: center;
-  padding: 1.1rem 1.2rem 1.3rem;
-}
-
-.karaoke[hidden] {
-  display: none;
-}
-
-.karaoke-kicker {
-  margin: 0 0 0.35em;
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: clamp(1rem, 2.2vw, 1.7rem);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #e8d5a3;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
-}
-
-.karaoke-line {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.18em 0.38em;
-  margin: 0;
-  min-height: 1.35em;
-  padding-top: 0.85em;
-  font-family: var(--font-display);
-  font-weight: 650;
-  font-size: clamp(2.3rem, 5.6vw, 5.4rem);
-  line-height: 1.12;
-  color: #fff8f0;
-  text-shadow:
-    0 0 14px rgba(0, 0, 0, 0.92),
-    0 2px 4px rgba(0, 0, 0, 0.88);
-}
-
-.karaoke-word {
-  display: inline-block;
-}
-
-.karaoke-word.is-sung {
-  color: #e8d5a3;
-}
-
-.karaoke-word.is-current {
-  color: #fff4cc;
-}
-
-.karaoke-next {
-  margin: 0.35em 0 0;
-  min-height: 1.2em;
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(1.35rem, 3.1vw, 2.8rem);
-  line-height: 1.2;
-  color: rgba(232, 213, 163, 0.82);
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
-}
-
-.karaoke-ball {
-  position: absolute;
-  z-index: 1;
-  width: clamp(1.35rem, 2.6vw, 2.4rem);
-  height: clamp(1.35rem, 2.6vw, 2.4rem);
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #fff6d8 0%, #e0c078 42%, #c5a059 100%);
-  box-shadow:
-    0 0 0 3px rgba(18, 14, 10, 0.55),
-    0 6px 16px rgba(0, 0, 0, 0.45);
-  transform: translate(-50%, -50%);
-  transition: left 80ms linear;
-}
-
-body.is-karaoke .stage,
-body.is-karaoke .banner,
-body.is-karaoke .anniversary-scroll {
-  visibility: hidden;
-}
-
-body.is-karaoke .karaoke {
-  top: auto;
-  bottom: 5vh;
-}
-
-body.is-celebrate .karaoke,
-body.is-anniversary .karaoke {
-  bottom: 3.4vh;
-}
-
-body.is-karaoke.is-celebrate .finale,
-body.is-karaoke.is-anniversary .finale {
-  align-items: flex-start;
-  padding-top: 9vh;
-  padding-bottom: 46vh;
-}
-
-/* Temporary test panel */
-.test-panel {
-  position: fixed;
-  z-index: 5;
-  right: 0.85rem;
-  top: 0.85rem;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.45rem;
-  font-family: var(--font-body);
-}
-
-.test-toggle {
-  border: 1px solid rgba(197, 160, 89, 0.45);
-  background: rgba(16, 13, 11, 0.92);
-  color: #f6efe4;
-  font: inherit;
-  font-size: 0.78rem;
-  padding: 0.45rem 0.7rem;
-  cursor: pointer;
-}
-
-.test-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  min-width: 11.5rem;
-  padding: 0.65rem;
-  border: 1px solid rgba(197, 160, 89, 0.35);
-  background: rgba(16, 13, 11, 0.96);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-}
-
-.test-body[hidden] {
-  display: none;
-}
-
-.test-note {
-  margin: 0 0 0.15rem;
-  font-size: 0.68rem;
-  font-style: italic;
-  color: var(--ink-soft);
-}
-
-.test-body button {
-  border: 1px solid rgba(197, 160, 89, 0.55);
-  background: #1c1814;
-  color: #f6efe4;
-  font: inherit;
-  font-size: 0.75rem;
-  text-align: left;
-  padding: 0.4rem 0.55rem;
-  cursor: pointer;
-}
-
-.test-body button:hover {
-  background: #2a241c;
 }
 
 @keyframes drift {
@@ -1143,7 +965,6 @@ body.is-karaoke.is-anniversary .finale {
   .value,
   .digit,
   .anniversary-scroll-text,
-  .karaoke-ball,
   .warning-anniversary,
   .last-ten-digit {
     animation: none !important;

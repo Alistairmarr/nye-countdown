@@ -12,168 +12,6 @@
   const ANNIVERSARY_SCROLL_MS = 18_000;
   const ANNIVERSARY_SCROLL_STILL_MS = 8_000;
   const FINALE_KEY = "nye-celebrate-at";
-  /** Same short window used for milestone warnings: a late frame may still start the cue. */
-  const AULD_GRACE_MS = 2_000;
-
-  /**
-   * Word times for the hosted Tomas Peter recording, in seconds from the
-   * trimmed file start. Lyrics follow what this performance sings.
-   */
-  const AULD_KARAOKE = [
-    [
-      { text: "Should", start: 0.45, end: 1.15 },
-      { text: "auld", start: 1.15, end: 2.25 },
-      { text: "acquaintance", start: 2.25, end: 3.17 },
-      { text: "be", start: 3.17, end: 4.29 },
-      { text: "forgot,", start: 4.29, end: 5.33 },
-      { text: "and", start: 5.33, end: 6.09 },
-      { text: "never", start: 6.09, end: 7.15 },
-      { text: "brought", start: 7.15, end: 7.69 },
-      { text: "to", start: 7.69, end: 8.29 },
-      { text: "mind", start: 8.29, end: 9.85 },
-    ],
-    [
-      { text: "Should", start: 10.23, end: 10.73 },
-      { text: "auld", start: 10.73, end: 11.67 },
-      { text: "acquaintance", start: 11.67, end: 12.65 },
-      { text: "be", start: 12.65, end: 13.63 },
-      { text: "forgot,", start: 13.63, end: 14.59 },
-      { text: "and", start: 14.59, end: 15.39 },
-      { text: "days", start: 15.39, end: 16.35 },
-      { text: "of", start: 16.35, end: 16.75 },
-      { text: "auld", start: 16.75, end: 17.27 },
-      { text: "lang", start: 17.27, end: 17.87 },
-      { text: "syne", start: 17.87, end: 18.65 },
-    ],
-    [
-      { text: "For", start: 18.65, end: 20.15 },
-      { text: "auld", start: 20.15, end: 21.43 },
-      { text: "lang", start: 21.43, end: 22.29 },
-      { text: "syne,", start: 22.29, end: 23.31 },
-      { text: "my", start: 23.37, end: 23.57 },
-      { text: "dear,", start: 23.57, end: 24.15 },
-      { text: "for", start: 24.29, end: 24.79 },
-      { text: "auld", start: 24.79, end: 25.93 },
-      { text: "lang", start: 25.93, end: 26.93 },
-      { text: "syne", start: 26.93, end: 28.23 },
-    ],
-    [
-      { text: "We'll", start: 28.23, end: 29.25 },
-      { text: "take", start: 29.25, end: 30.01 },
-      { text: "a", start: 30.01, end: 30.51 },
-      { text: "cup", start: 30.51, end: 30.81 },
-      { text: "of", start: 30.81, end: 31.53 },
-      { text: "kindness", start: 31.53, end: 32.45 },
-      { text: "yet,", start: 32.45, end: 33.03 },
-      { text: "for", start: 33.03, end: 33.91 },
-      { text: "auld", start: 33.91, end: 34.99 },
-      { text: "lang", start: 34.99, end: 36.17 },
-      { text: "syne", start: 36.17, end: 38.15 },
-    ],
-    [
-      { text: "We", start: 38.35, end: 38.95 },
-      { text: "twa", start: 38.95, end: 39.65 },
-      { text: "ran", start: 39.65, end: 40.25 },
-      { text: "aboot", start: 40.25, end: 41.55 },
-      { text: "the", start: 41.55, end: 42.15 },
-      { text: "braes,", start: 42.15, end: 42.93 },
-      { text: "and", start: 42.93, end: 43.45 },
-      { text: "pou'd", start: 43.45, end: 44.05 },
-      { text: "the", start: 44.05, end: 44.57 },
-      { text: "gowans", start: 44.57, end: 45.41 },
-      { text: "fine", start: 45.41, end: 46.65 },
-    ],
-    [
-      { text: "We've", start: 47.07, end: 47.73 },
-      { text: "wandered", start: 47.73, end: 48.47 },
-      { text: "many", start: 48.47, end: 49.01 },
-      { text: "a", start: 49.01, end: 49.71 },
-      { text: "weary", start: 49.71, end: 50.63 },
-      { text: "foot", start: 50.63, end: 51.47 },
-      { text: "in", start: 51.47, end: 52.07 },
-      { text: "auld", start: 52.07, end: 52.99 },
-      { text: "lang", start: 52.99, end: 53.97 },
-      { text: "syne", start: 53.97, end: 55.23 },
-    ],
-    [
-      { text: "For", start: 55.29, end: 56.21 },
-      { text: "auld", start: 56.21, end: 57.43 },
-      { text: "lang", start: 57.43, end: 58.39 },
-      { text: "syne,", start: 58.39, end: 59.35 },
-      { text: "my", start: 59.45, end: 59.65 },
-      { text: "dear,", start: 59.65, end: 60.25 },
-      { text: "for", start: 60.35, end: 60.91 },
-      { text: "auld", start: 60.91, end: 61.89 },
-      { text: "lang", start: 61.89, end: 62.87 },
-      { text: "syne", start: 62.87, end: 64.05 },
-    ],
-    [
-      { text: "We'll", start: 64.13, end: 65.03 },
-      { text: "take", start: 65.03, end: 65.7 },
-      { text: "a", start: 65.7, end: 66.14 },
-      { text: "cup", start: 66.14, end: 66.4 },
-      { text: "of", start: 66.4, end: 67.03 },
-      { text: "kindness", start: 67.03, end: 67.84 },
-      { text: "yet,", start: 67.84, end: 68.35 },
-      { text: "for", start: 68.35, end: 69.13 },
-      { text: "auld", start: 69.13, end: 70.08 },
-      { text: "lang", start: 70.08, end: 71.12 },
-      { text: "syne", start: 71.12, end: 72.95 },
-    ],
-    [
-      { text: "And", start: 73.62, end: 74.39 },
-      { text: "here's", start: 74.39, end: 75.15 },
-      { text: "a", start: 75.15, end: 75.39 },
-      { text: "hand,", start: 75.39, end: 75.92 },
-      { text: "my", start: 75.92, end: 76.26 },
-      { text: "trusty", start: 76.26, end: 77.6 },
-      { text: "friend,", start: 77.6, end: 78.25 },
-      { text: "and", start: 78.25, end: 78.53 },
-      { text: "here's", start: 78.53, end: 79.52 },
-      { text: "a", start: 79.52, end: 79.77 },
-      { text: "hand", start: 79.77, end: 80.29 },
-      { text: "of", start: 80.29, end: 80.75 },
-      { text: "thine", start: 80.75, end: 81.75 },
-    ],
-    [
-      { text: "We'll", start: 81.95, end: 82.63 },
-      { text: "take", start: 82.63, end: 82.97 },
-      { text: "a", start: 82.97, end: 83.73 },
-      { text: "cup", start: 83.73, end: 84.27 },
-      { text: "of", start: 84.27, end: 84.87 },
-      { text: "kindness", start: 84.87, end: 85.57 },
-      { text: "yet,", start: 85.57, end: 86.27 },
-      { text: "for", start: 86.27, end: 86.71 },
-      { text: "auld", start: 86.71, end: 88.19 },
-      { text: "lang", start: 88.19, end: 88.57 },
-      { text: "syne", start: 88.57, end: 90.25 },
-    ],
-    [
-      { text: "For", start: 90.43, end: 91.55 },
-      { text: "auld", start: 91.55, end: 92.75 },
-      { text: "lang", start: 92.75, end: 93.57 },
-      { text: "syne,", start: 93.57, end: 94.59 },
-      { text: "my", start: 94.61, end: 94.79 },
-      { text: "dear,", start: 94.79, end: 95.45 },
-      { text: "for", start: 95.53, end: 95.83 },
-      { text: "auld", start: 95.83, end: 97.03 },
-      { text: "lang", start: 97.03, end: 97.89 },
-      { text: "syne", start: 97.89, end: 98.95 },
-    ],
-    [
-      { text: "We'll", start: 98.99, end: 100.31 },
-      { text: "take", start: 100.31, end: 100.95 },
-      { text: "a", start: 100.95, end: 101.43 },
-      { text: "cup", start: 101.43, end: 101.75 },
-      { text: "of", start: 101.75, end: 102.51 },
-      { text: "kindness", start: 102.51, end: 103.41 },
-      { text: "yet,", start: 103.41, end: 103.93 },
-      { text: "for", start: 103.93, end: 104.85 },
-      { text: "auld", start: 104.85, end: 106.49 },
-      { text: "lang", start: 106.49, end: 107.77 },
-      { text: "syne", start: 107.77, end: 109.85 },
-    ],
-  ];
 
   const MILESTONES = [
     { id: "three", atMs: 10_800_000, label: "Three hours to the bells" },
@@ -270,13 +108,12 @@
   ];
 
   let currentPhase = "day";
-  /** When set, keep a preview atmosphere (test menu) instead of real time-to-midnight. */
+  /** When set, keep the celebration atmosphere instead of real time-to-midnight. */
   let phaseLockUntil = 0;
 
   /** @type {AudioContext | null} */
   let audioCtx = null;
   let audioUnlocked = false;
-  let soundMuted = false;
 
   /** Hosted MP3s on GitHub Pages (./sounds/). Synth is fallback only. */
   const SOUND_FILES = {
@@ -287,7 +124,6 @@
     ten: "./sounds/ten.mp3",
     five: "./sounds/five.mp3", // klaxon
     bells: "./sounds/bells.mp3",
-    auld: "./sounds/auld-lang-syne.mp3",
   };
 
   /** @type {Record<string, HTMLAudioElement>} */
@@ -337,17 +173,11 @@
     warningAnniversary: document.getElementById("warning-anniversary"),
     lastTen: document.getElementById("last-ten"),
     lastTenDigit: document.getElementById("last-ten-digit"),
-    karaoke: document.getElementById("karaoke"),
-    karaokeLine: document.getElementById("karaoke-line"),
-    karaokeNext: document.getElementById("karaoke-next"),
-    karaokeBall: document.getElementById("karaoke-ball"),
     days: document.querySelector('[data-unit="days"]'),
     hours: document.querySelector('[data-unit="hours"]'),
     minutes: document.querySelector('[data-unit="minutes"]'),
     seconds: document.querySelector('[data-unit="seconds"]'),
     canvas: document.getElementById("fx-canvas"),
-    testToggle: document.getElementById("test-toggle"),
-    testBody: document.getElementById("test-body"),
   };
 
   const ctx = els.canvas.getContext("2d");
@@ -363,7 +193,6 @@
   let celebrateUntil = 0;
   let holdingAnniversary = false;
   let warningAnniversaryUntil = 0;
-  let lastTenPreviewUntil = 0;
   let rafId = 0;
   /** @type {Set<string>} */
   let firedMilestones = new Set();
@@ -372,10 +201,6 @@
   let anniversaryScrollDue = false;
   let anniversaryScrollUntil = 0;
   let anniversaryScrollActive = false;
-  /** Timestamp of the 00:02 cue already started or skipped. */
-  let auldHandledAt = 0;
-  let karaokeLineIndex = -1;
-  let karaokeWordIndex = -1;
   /** @type {Array<any>} */
   let particles = [];
   /** @type {Array<any>} */
@@ -469,7 +294,7 @@
   function anniversaryScrollBlocked() {
     if (celebrating || holdingAnniversary) return true;
     if (warningAnniversaryUntil) return true;
-    if (lastTenPreviewUntil || document.body.classList.contains("is-last-ten")) return true;
+    if (document.body.classList.contains("is-last-ten")) return true;
     if (fxMode !== "idle") return true;
     if (els.banner && !els.banner.hidden) return true;
     return false;
@@ -758,173 +583,9 @@
   }
 
   function playWarningSound(id) {
-    if (soundMuted) return;
     unlockAudioFromGesture();
-    stopAuldLangSyne();
     if (SOUND_FILES[id] && playMp3(id)) return;
     playSynthWarning(id);
-  }
-
-  function hideKaraoke() {
-    if (!els.karaoke) return;
-    els.karaoke.hidden = true;
-    document.body.classList.remove("is-karaoke");
-    karaokeLineIndex = -1;
-    karaokeWordIndex = -1;
-  }
-
-  function lineText(line) {
-    return line.map((word) => word.text).join(" ");
-  }
-
-  function renderKaraokeLine(index) {
-    const line = AULD_KARAOKE[index] || [];
-    els.karaokeLine.replaceChildren();
-    line.forEach((word, wordIndex) => {
-      const span = document.createElement("span");
-      span.className = "karaoke-word";
-      span.dataset.word = String(wordIndex);
-      span.textContent = word.text;
-      els.karaokeLine.appendChild(span);
-    });
-    const next = AULD_KARAOKE[index + 1];
-    els.karaokeNext.textContent = next ? lineText(next) : "";
-    karaokeLineIndex = index;
-    karaokeWordIndex = -1;
-  }
-
-  function placeKaraokeBall(wordIndex, progress) {
-    const wordEl = els.karaokeLine.querySelector(
-      `[data-word="${wordIndex}"]`
-    );
-    if (!wordEl || !els.karaokeBall) return;
-    const box = els.karaoke.getBoundingClientRect();
-    const wordBox = wordEl.getBoundingClientRect();
-    const x = wordBox.left - box.left + wordBox.width / 2;
-    const hop = reduceMotion ? 0 : Math.sin(Math.min(1, Math.max(0, progress)) * Math.PI) * 18;
-    const y = wordBox.top - box.top - 8 - hop;
-    els.karaokeBall.style.left = `${x}px`;
-    els.karaokeBall.style.top = `${y}px`;
-  }
-
-  function updateKaraoke() {
-    const audio = soundPlayers.auld;
-    if (
-      soundMuted ||
-      !audio ||
-      audio.paused ||
-      audio.ended ||
-      !els.karaoke
-    ) {
-      if (els.karaoke && !els.karaoke.hidden) hideKaraoke();
-      return;
-    }
-
-    const time = audio.currentTime;
-    let lineIndex = 0;
-    for (let i = 0; i < AULD_KARAOKE.length; i += 1) {
-      const line = AULD_KARAOKE[i];
-      const lineEnd = line[line.length - 1].end;
-      if (time <= lineEnd || i === AULD_KARAOKE.length - 1) {
-        lineIndex = i;
-        break;
-      }
-    }
-
-    if (els.karaoke.hidden) {
-      els.karaoke.hidden = false;
-      document.body.classList.add("is-karaoke");
-    }
-    if (karaokeLineIndex !== lineIndex) renderKaraokeLine(lineIndex);
-
-    const line = AULD_KARAOKE[lineIndex];
-    let wordIndex = 0;
-    for (let i = 0; i < line.length; i += 1) {
-      if (time < line[i].end || i === line.length - 1) {
-        wordIndex = i;
-        break;
-      }
-    }
-    if (time < line[0].start) wordIndex = 0;
-
-    const words = els.karaokeLine.querySelectorAll(".karaoke-word");
-    words.forEach((node, index) => {
-      node.classList.toggle("is-sung", index < wordIndex || time >= line[index].end);
-      node.classList.toggle("is-current", index === wordIndex && time >= line[0].start);
-    });
-
-    const word = line[wordIndex];
-    const span = Math.max(0.08, word.end - word.start);
-    const progress = (time - word.start) / span;
-    placeKaraokeBall(wordIndex, progress);
-    karaokeWordIndex = wordIndex;
-  }
-
-  function stopAuldLangSyne() {
-    const audio = soundPlayers.auld;
-    if (audio) {
-      try {
-        audio.pause();
-        audio.currentTime = 0;
-      } catch (_) {
-        /* ignore */
-      }
-    }
-    hideKaraoke();
-  }
-
-  function playAuldLangSyne() {
-    if (soundMuted) return false;
-    unlockAudioFromGesture();
-    const audio = getSoundPlayer("auld");
-    if (!audio) return false;
-    if (!audio.dataset.karaokeBound) {
-      audio.addEventListener("ended", hideKaraoke);
-      audio.dataset.karaokeBound = "1";
-    }
-    stopActiveSound();
-    try {
-      audio.muted = false;
-      audio.volume = 1;
-      audio.currentTime = 0;
-      const playPromise = audio.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise
-          .then(() => updateKaraoke())
-          .catch(() => {
-            /* Autoplay blocked until the page has been interacted with. */
-            hideKaraoke();
-          });
-      } else {
-        updateKaraoke();
-      }
-      return true;
-    } catch (_) {
-      hideKaraoke();
-      return false;
-    }
-  }
-
-  /** Local 1 January 00:02:00 for the New Year now in progress, or the next one. */
-  function auldLangSyneAt(wallMs) {
-    const local = new Date(wallMs);
-    const year = local.getFullYear();
-    const thisYear = new Date(year, 0, 1, 0, 2, 0, 0).getTime();
-    if (wallMs <= thisYear + AULD_GRACE_MS) return thisYear;
-    return new Date(year + 1, 0, 1, 0, 2, 0, 0).getTime();
-  }
-
-  function maybePlayAuldLangSyne(wall) {
-    const startAt = auldLangSyneAt(wall);
-    if (auldHandledAt === startAt) return;
-    if (wall < startAt) return;
-    if (wall > startAt + AULD_GRACE_MS) {
-      auldHandledAt = startAt;
-      return;
-    }
-    if (!celebrating) return;
-    auldHandledAt = startAt;
-    playAuldLangSyne();
   }
 
   function phaseFromRemaining(remaining) {
@@ -1430,7 +1091,7 @@
     if (bursts.length > 24) bursts.splice(0, bursts.length - 24);
   }
 
-  function playEffect(id, { testing = false } = {}) {
+  function playEffect(id) {
     if (id === "clear") {
       clearEffects();
       return;
@@ -1442,7 +1103,7 @@
     hideAnniversaryScroll();
     playWarningSound(id);
 
-    if (reduceMotion && !testing) {
+    if (reduceMotion) {
       if (id !== "bells") {
         showBanner(cfg.label, cfg.bannerMs || WARNING_MS);
         later((cfg.bannerMs || WARNING_MS) + 200, () => {
@@ -1553,7 +1214,6 @@
   }
 
   function hideLastTen() {
-    lastTenPreviewUntil = 0;
     if (els.lastTen) els.lastTen.hidden = true;
     document.body.classList.remove("is-last-ten");
   }
@@ -1568,14 +1228,6 @@
   function rememberFinale(startedAt) {
     try {
       sessionStorage.setItem(FINALE_KEY, String(startedAt));
-    } catch {
-      /* private mode */
-    }
-  }
-
-  function forgetFinale() {
-    try {
-      sessionStorage.removeItem(FINALE_KEY);
     } catch {
       /* private mode */
     }
@@ -1669,7 +1321,6 @@
     if (holdingAnniversary) {
       hideAnniversaryScroll();
       hideLastTen();
-      updateKaraoke();
       updateFx();
       rafId = requestAnimationFrame(frame);
       return;
@@ -1690,13 +1341,9 @@
         showAnniversaryHold();
       }
     } else if (remaining > 0 && remaining <= LAST_TEN_MS) {
-      lastTenPreviewUntil = 0;
       showLastTen(lastTenSecond(remaining));
       updatePhase(remaining);
-    } else if (lastTenPreviewUntil && wall < lastTenPreviewUntil) {
-      showLastTen(lastTenSecond(lastTenPreviewUntil - wall));
     } else {
-      if (lastTenPreviewUntil) hideLastTen();
       if (warningAnniversaryUntil && wall >= warningAnniversaryUntil) {
         hideWarningAnniversary();
       }
@@ -1710,87 +1357,9 @@
     }
 
     tickAnniversaryScroll(wall);
-    maybePlayAuldLangSyne(wall);
-    updateKaraoke();
 
     updateFx();
     rafId = requestAnimationFrame(frame);
-  }
-
-  function bindTestMenu() {
-    els.testToggle.addEventListener("click", () => {
-      unlockAudioFromGesture();
-      const open = els.testBody.hidden;
-      els.testBody.hidden = !open;
-      els.testToggle.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-
-    const muteBtn = document.getElementById("mute-toggle");
-    if (muteBtn) {
-      muteBtn.addEventListener("click", () => {
-        unlockAudioFromGesture();
-        soundMuted = !soundMuted;
-        if (soundMuted) stopAuldLangSyne();
-        muteBtn.textContent = soundMuted ? "Sound: off" : "Sound: on";
-        muteBtn.setAttribute("aria-pressed", soundMuted ? "true" : "false");
-      });
-    }
-
-    els.testBody.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-test]");
-      if (!btn) return;
-      unlockAudioFromGesture();
-      const id = btn.getAttribute("data-test");
-
-      if (id === "clear") {
-        phaseLockUntil = 0;
-        celebrating = false;
-        holdingAnniversary = false;
-        forgetFinale();
-        stopAuldLangSyne();
-        hideLastTen();
-        hideWarningAnniversary();
-        playEffect(id, { testing: true });
-        showCountdownCopy();
-        updatePhase(Math.max(0, targetMs - nowWallMs()));
-        return;
-      }
-
-      if (id === "lastten") {
-        clearEffects();
-        hideWarningAnniversary();
-        lastTenPreviewUntil = nowWallMs() + LAST_TEN_MS;
-        showLastTen(10);
-        return;
-      }
-
-      if (id === "anniversary") {
-        showAnniversaryHold();
-        rememberFinale(nowWallMs() - CELEBRATE_MS);
-        return;
-      }
-
-      if (id === "scroll") {
-        startAnniversaryScroll();
-        return;
-      }
-
-      if (id === "bells") {
-        lockPhase("bells", CELEBRATE_MS);
-        showCelebrate();
-        return;
-      }
-
-      if (id === "auld") {
-        playAuldLangSyne();
-        return;
-      }
-
-      const cfg = FX_LADDER[id];
-      // Lock atmosphere through the warning and the anniversary note that follows
-      lockPhase(id, ((cfg && cfg.duration) || WARNING_MS) + ANNIVERSARY_MS);
-      playEffect(id, { testing: true });
-    });
   }
 
   function start() {
@@ -1834,7 +1403,6 @@
       if (remaining <= m.atMs - 2_000) firedMilestones.add(m.id);
     }
     updatePhase(remaining);
-    maybePlayAuldLangSyne(wall);
 
     setInterval(resyncWallClock, RESYNC_MS);
     document.addEventListener("visibilitychange", () => {
@@ -1848,7 +1416,6 @@
         }
       }
     });
-    bindTestMenu();
     rafId = requestAnimationFrame(frame);
   }
 
@@ -1859,20 +1426,6 @@
     nowWallMs,
     nextNewYearMs,
     playEffect,
-    playAuldLangSyne,
-    stopAuldLangSyne,
-    auldLangSyneAt,
-    get auldPlaying() {
-      const audio = soundPlayers.auld;
-      return !!(audio && !audio.paused);
-    },
-    get karaokeVisible() {
-      return !!(els.karaoke && !els.karaoke.hidden);
-    },
-    get karaokeLine() {
-      return karaokeLineIndex;
-    },
-    hideKaraoke,
     startAnniversaryScroll,
     hideAnniversaryScroll,
     get targetMs() {
