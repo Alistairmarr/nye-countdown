@@ -279,6 +279,26 @@
     anniversaryScrollActive = false;
   }
 
+  /** Sit halfway between the top of the screen and the Hogmanay title, clear of the title. */
+  function placeAnniversaryScroll() {
+    if (!els.anniversaryScroll || els.anniversaryScroll.hidden) return;
+    const title = document.querySelector(".brand-serif");
+    if (!title) return;
+    const titleTop = title.getBoundingClientRect().top;
+    const barH = els.anniversaryScroll.offsetHeight;
+    const inset = Math.max(8, window.innerHeight * 0.02);
+    const gap = Math.max(10, window.innerHeight * 0.015);
+    let top = titleTop / 2 - barH / 2;
+    const minTop = inset;
+    const maxTop = titleTop - gap - barH;
+    if (maxTop >= minTop) {
+      top = Math.min(Math.max(top, minTop), maxTop);
+    } else {
+      top = Math.max(0, Math.min(top, maxTop));
+    }
+    els.anniversaryScroll.style.top = `${Math.round(top)}px`;
+  }
+
   function startAnniversaryScroll() {
     if (!els.anniversaryScroll || anniversaryScrollBlocked()) return false;
     els.anniversaryScrollText.textContent = ANNIVERSARY_LINE;
@@ -294,6 +314,7 @@
     }
     anniversaryScrollActive = true;
     anniversaryScrollDue = false;
+    placeAnniversaryScroll();
     return true;
   }
 
@@ -1207,7 +1228,10 @@
 
   function start() {
     resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      placeAnniversaryScroll();
+    });
     preloadSounds();
     // Browsers need a gesture before sound; unlock on first interaction
     const unlockOnce = () => {

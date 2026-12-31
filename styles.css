@@ -641,20 +641,19 @@ body.is-anniversary .anniversary-scroll {
   visibility: hidden;
 }
 
-/* Bottom ticker: large enough for a 60-inch TV, inset for overscan, clear of the clock. */
+/* Writing only, placed in the gap above the Hogmanay title. No band. */
 .anniversary-scroll {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: max(2.4vh, 0.7rem);
+  top: 8vh;
   z-index: 2;
-  height: clamp(3.4rem, 8.5vh, 5.8rem);
+  height: clamp(2.5rem, 6vh, 3.8rem);
   overflow: hidden;
   pointer-events: none;
-  background: rgba(8, 7, 6, 0.88);
-  border-top: 1px solid rgba(197, 160, 89, 0.8);
-  border-bottom: 1px solid rgba(197, 160, 89, 0.55);
-  box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.35);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 .anniversary-scroll[hidden] {
@@ -674,7 +673,12 @@ body.is-anniversary .anniversary-scroll {
   letter-spacing: 0.03em;
   line-height: 1.15;
   color: #fff8f0;
-  text-shadow: 0 0 18px rgba(8, 7, 6, 0.9), 0 2px 0 rgba(8, 7, 6, 0.55);
+  text-shadow:
+    0 0 10px rgba(0, 0, 0, 0.95),
+    0 0 22px rgba(8, 7, 6, 0.95),
+    0 2px 3px rgba(0, 0, 0, 0.9),
+    1px 0 0 rgba(8, 7, 6, 0.75),
+    -1px 0 0 rgba(8, 7, 6, 0.75);
   transform: translate(0, -50%);
 }
 
