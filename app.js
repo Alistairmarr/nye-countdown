@@ -6,6 +6,9 @@
   const BANNER_MS = 18_000;
   const ANNIVERSARY_MS = 20_000;
   const ANNIVERSARY_LINE = "Ancrum Fete · 12 June 2027 · 50th anniversary";
+  const ANNIVERSARY_SCROLL_EVERY_MS = 600_000;
+  const ANNIVERSARY_SCROLL_MS = 18_000;
+  const ANNIVERSARY_SCROLL_STILL_MS = 8_000;
   const FINALE_KEY = "nye-celebrate-at";
 
   const MILESTONES = [
@@ -140,6 +143,8 @@
     finaleAnniversary: document.getElementById("finale-anniversary"),
     banner: document.getElementById("milestone-banner"),
     bannerText: document.getElementById("milestone-text"),
+    anniversaryScroll: document.getElementById("anniversary-scroll"),
+    anniversaryScrollText: document.getElementById("anniversary-scroll-text"),
     days: document.querySelector('[data-unit="days"]'),
     hours: document.querySelector('[data-unit="hours"]'),
     minutes: document.querySelector('[data-unit="minutes"]'),
@@ -165,6 +170,10 @@
   /** @type {Set<string>} */
   let firedMilestones = new Set();
   let bannerUntil = 0;
+  let nextAnniversaryScrollAt = 0;
+  let anniversaryScrollDue = false;
+  let anniversaryScrollUntil = 0;
+  let anniversaryScrollActive = false;
   /** @type {Array<any>} */
   let particles = [];
   /** @type {Array<any>} */
@@ -243,6 +252,74 @@
   function hideBanner() {
     els.banner.hidden = true;
     bannerUntil = 0;
+  }
+
+  function nextTenMinuteMark(wallMs) {
+    const local = new Date(wallMs);
+    const elapsed =
+      local.getMinutes() * 60_000 +
+      local.getSeconds() * 1000 +
+      local.getMilliseconds();
+    const into = elapsed % ANNIVERSARY_SCROLL_EVERY_MS;
+    return wallMs + (ANNIVERSARY_SCROLL_EVERY_MS - into);
+  }
+
+  function anniversaryScrollBlocked() {
+    if (celebrating || holdingAnniversary) return true;
+    if (fxMode !== "idle") return true;
+    if (els.banner && !els.banner.hidden) return true;
+    return false;
+  }
+
+  function hideAnniversaryScroll() {
+    if (!els.anniversaryScroll) return;
+    els.anniversaryScroll.hidden = true;
+    els.anniversaryScroll.classList.remove("is-scrolling", "is-still");
+    anniversaryScrollUntil = 0;
+    anniversaryScrollActive = false;
+  }
+
+  function startAnniversaryScroll() {
+    if (!els.anniversaryScroll || anniversaryScrollBlocked()) return false;
+    els.anniversaryScrollText.textContent = ANNIVERSARY_LINE;
+    els.anniversaryScroll.hidden = false;
+    els.anniversaryScroll.classList.remove("is-scrolling", "is-still");
+    void els.anniversaryScroll.offsetWidth;
+    if (reduceMotion) {
+      els.anniversaryScroll.classList.add("is-still");
+      anniversaryScrollUntil = nowWallMs() + ANNIVERSARY_SCROLL_STILL_MS;
+    } else {
+      els.anniversaryScroll.classList.add("is-scrolling");
+      anniversaryScrollUntil = nowWallMs() + ANNIVERSARY_SCROLL_MS;
+    }
+    anniversaryScrollActive = true;
+    anniversaryScrollDue = false;
+    return true;
+  }
+
+  function tickAnniversaryScroll(wall) {
+    if (anniversaryScrollActive) {
+      if (anniversaryScrollBlocked() || wall >= anniversaryScrollUntil) {
+        hideAnniversaryScroll();
+      }
+    }
+
+    if (!nextAnniversaryScrollAt) {
+      nextAnniversaryScrollAt = nextTenMinuteMark(wall);
+    }
+
+    while (wall >= nextAnniversaryScrollAt) {
+      anniversaryScrollDue = true;
+      nextAnniversaryScrollAt += ANNIVERSARY_SCROLL_EVERY_MS;
+    }
+
+    if (
+      anniversaryScrollDue &&
+      !anniversaryScrollActive &&
+      !anniversaryScrollBlocked()
+    ) {
+      startAnniversaryScroll();
+    }
   }
 
   function clearFxClasses() {
@@ -854,6 +931,7 @@
     const cfg = FX_LADDER[id];
     if (!cfg) return;
 
+    hideAnniversaryScroll();
     playWarningSound(id);
 
     if (reduceMotion && !testing) {
@@ -967,6 +1045,7 @@
     els.finaleTitle.hidden = false;
     els.finaleAnniversary.hidden = true;
     hideBanner();
+    hideAnniversaryScroll();
     playEffect("bells");
   }
 
@@ -982,6 +1061,7 @@
     els.finaleTitle.hidden = true;
     els.finaleAnniversary.hidden = false;
     hideBanner();
+    hideAnniversaryScroll();
   }
 
   function retarget(fromWallMs) {
@@ -1031,6 +1111,7 @@
     const remaining = targetMs - wall;
 
     if (holdingAnniversary) {
+      hideAnniversaryScroll();
       updateFx();
       rafId = requestAnimationFrame(frame);
       return;
@@ -1058,6 +1139,8 @@
     if (bannerUntil && wall >= bannerUntil && fxMode !== "bells") {
       hideBanner();
     }
+
+    tickAnniversaryScroll(wall);
 
     updateFx();
     rafId = requestAnimationFrame(frame);
@@ -1104,6 +1187,11 @@
         return;
       }
 
+      if (id === "scroll") {
+        startAnniversaryScroll();
+        return;
+      }
+
       if (id === "bells") {
         lockPhase("bells", CELEBRATE_MS);
         showCelebrate();
@@ -1130,6 +1218,7 @@
     window.addEventListener("pointerdown", unlockOnce);
     window.addEventListener("keydown", unlockOnce);
     const wall = resyncWallClock();
+    nextAnniversaryScrollAt = nextTenMinuteMark(wall);
     retarget(wall);
 
     let finaleStarted = 0;
@@ -1177,8 +1266,13 @@
     nowWallMs,
     nextNewYearMs,
     playEffect,
+    startAnniversaryScroll,
+    hideAnniversaryScroll,
     get targetMs() {
       return targetMs;
+    },
+    get nextAnniversaryScrollAt() {
+      return nextAnniversaryScrollAt;
     },
     get sync() {
       return { ...sync };
