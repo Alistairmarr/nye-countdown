@@ -10,6 +10,8 @@
   const ANNIVERSARY_SCROLL_MS = 18_000;
   const ANNIVERSARY_SCROLL_STILL_MS = 8_000;
   const FINALE_KEY = "nye-celebrate-at";
+  /** Same short window used for milestone warnings: a late frame may still start the cue. */
+  const AULD_GRACE_MS = 2_000;
 
   const MILESTONES = [
     { id: "hour", atMs: 3_600_000, label: "One hour to the bells" },
@@ -99,6 +101,7 @@
     ten: "./sounds/ten.mp3",
     five: "./sounds/five.mp3", // klaxon
     bells: "./sounds/bells.mp3",
+    auld: "./sounds/auld-lang-syne.mp3",
   };
 
   /** @type {Record<string, HTMLAudioElement>} */
@@ -174,6 +177,8 @@
   let anniversaryScrollDue = false;
   let anniversaryScrollUntil = 0;
   let anniversaryScrollActive = false;
+  /** Timestamp of the 00:01 cue already started or skipped. */
+  let auldHandledAt = 0;
   /** @type {Array<any>} */
   let particles = [];
   /** @type {Array<any>} */
@@ -385,6 +390,9 @@
         const p = audio.play();
         if (p && typeof p.then === "function") {
           p.then(() => {
+            // A real play sets muted false while this prime is still pending.
+            // Pausing then would silence the cue that just started.
+            if (!audio.muted) return;
             audio.pause();
             audio.currentTime = 0;
             audio.muted = false;
@@ -540,8 +548,64 @@
   function playWarningSound(id) {
     if (soundMuted) return;
     unlockAudioFromGesture();
+    stopAuldLangSyne();
     if (SOUND_FILES[id] && playMp3(id)) return;
     playSynthWarning(id);
+  }
+
+  function stopAuldLangSyne() {
+    const audio = soundPlayers.auld;
+    if (!audio) return;
+    try {
+      audio.pause();
+      audio.currentTime = 0;
+    } catch (_) {
+      /* ignore */
+    }
+  }
+
+  function playAuldLangSyne() {
+    if (soundMuted) return false;
+    unlockAudioFromGesture();
+    const audio = getSoundPlayer("auld");
+    if (!audio) return false;
+    stopActiveSound();
+    try {
+      audio.muted = false;
+      audio.volume = 1;
+      audio.currentTime = 0;
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          /* Autoplay blocked until the page has been interacted with. */
+        });
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /** Local 1 January 00:01:00 for the New Year now in progress, or the next one. */
+  function auldLangSyneAt(wallMs) {
+    const local = new Date(wallMs);
+    const year = local.getFullYear();
+    const thisYear = new Date(year, 0, 1, 0, 1, 0, 0).getTime();
+    if (wallMs <= thisYear + AULD_GRACE_MS) return thisYear;
+    return new Date(year + 1, 0, 1, 0, 1, 0, 0).getTime();
+  }
+
+  function maybePlayAuldLangSyne(wall) {
+    const startAt = auldLangSyneAt(wall);
+    if (auldHandledAt === startAt) return;
+    if (wall < startAt) return;
+    if (wall > startAt + AULD_GRACE_MS) {
+      auldHandledAt = startAt;
+      return;
+    }
+    if (!celebrating) return;
+    auldHandledAt = startAt;
+    playAuldLangSyne();
   }
 
   function phaseFromRemaining(remaining) {
@@ -1162,6 +1226,7 @@
     }
 
     tickAnniversaryScroll(wall);
+    maybePlayAuldLangSyne(wall);
 
     updateFx();
     rafId = requestAnimationFrame(frame);
@@ -1180,6 +1245,7 @@
       muteBtn.addEventListener("click", () => {
         unlockAudioFromGesture();
         soundMuted = !soundMuted;
+        if (soundMuted) stopAuldLangSyne();
         muteBtn.textContent = soundMuted ? "Sound: off" : "Sound: on";
         muteBtn.setAttribute("aria-pressed", soundMuted ? "true" : "false");
       });
@@ -1196,6 +1262,7 @@
         celebrating = false;
         holdingAnniversary = false;
         forgetFinale();
+        stopAuldLangSyne();
         playEffect(id, { testing: true });
         showCountdownCopy();
         updatePhase(Math.max(0, targetMs - nowWallMs()));
@@ -1216,6 +1283,11 @@
       if (id === "bells") {
         lockPhase("bells", CELEBRATE_MS);
         showCelebrate();
+        return;
+      }
+
+      if (id === "auld") {
+        playAuldLangSyne();
         return;
       }
 
@@ -1266,6 +1338,7 @@
       if (remaining <= m.atMs) firedMilestones.add(m.id);
     }
     updatePhase(remaining);
+    maybePlayAuldLangSyne(wall);
 
     setInterval(resyncWallClock, RESYNC_MS);
     document.addEventListener("visibilitychange", () => {
@@ -1290,6 +1363,13 @@
     nowWallMs,
     nextNewYearMs,
     playEffect,
+    playAuldLangSyne,
+    stopAuldLangSyne,
+    auldLangSyneAt,
+    get auldPlaying() {
+      const audio = soundPlayers.auld;
+      return !!(audio && !audio.paused);
+    },
     startAnniversaryScroll,
     hideAnniversaryScroll,
     get targetMs() {
